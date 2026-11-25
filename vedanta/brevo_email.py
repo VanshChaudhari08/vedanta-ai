@@ -1,12 +1,15 @@
 """Optional Django email backend using Brevo's HTTPS transactional API."""
 import base64
 import json
+import logging
 from email.utils import parseaddr
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from django.conf import settings
 from django.core.mail.backends.base import BaseEmailBackend
+
+logger = logging.getLogger(__name__)
 
 
 class BrevoDeliveryError(Exception):
@@ -74,6 +77,11 @@ class EmailBackend(BaseEmailBackend):
                 except (URLError, TimeoutError, OSError):
                     raise BrevoDeliveryError('Brevo HTTPS connection failed.') from None
                 sent += 1
+            except BrevoDeliveryError as error:
+                # Only our fixed, sanitized diagnostics; never provider bodies.
+                logger.error('Brevo email delivery failed: %s', error)
+                if not self.fail_silently:
+                    raise
             except Exception:
                 if not self.fail_silently:
                     raise

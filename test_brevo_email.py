@@ -37,8 +37,12 @@ class BrevoEmailTests(SimpleTestCase):
     @patch('vedanta.brevo_email.urlopen')
     def test_rejection_does_not_expose_provider_body(self, urlopen):
         urlopen.side_effect = HTTPError('https://api.brevo.com', 401, 'secret', {}, None)
-        with self.assertRaisesMessage(BrevoDeliveryError, 'HTTP 401'):
-            EmailBackend().send_messages([self.mail()])
+        with self.assertLogs('vedanta.brevo_email', level='ERROR') as logs:
+            with self.assertRaisesMessage(BrevoDeliveryError, 'HTTP 401'):
+                EmailBackend().send_messages([self.mail()])
+        self.assertIn('HTTP 401', logs.output[0])
+        self.assertNotIn('secret', logs.output[0])
+        self.assertNotIn('test-key', logs.output[0])
 
     @patch('vedanta.brevo_email.urlopen', side_effect=URLError('private details'))
     def test_network_failure_and_fail_silently(self, urlopen):
