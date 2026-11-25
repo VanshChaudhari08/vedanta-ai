@@ -1,0 +1,36 @@
+{% extends 'base/public_base.html' %}
+{% load ui_language %}
+{% block page_metadata %}<meta name="description" content="{% ui 'Find answers about Vedanta.ai scan confidence, photo quality, online access, image privacy and professional agricultural advice.' %}">{% endblock %}
+{% block title %}FAQ · Vedanta.ai{% endblock %}
+{% block content %}
+  <section class="section-space">
+    <div class="container" style="max-width:900px">
+      <div class="text-center mb-5">
+        <p class="eyebrow">{% ui "FAQ" %}</p>
+        <h1 class="display-5 fw-bold">{% ui "Questions, meet answers" %}</h1>
+      </div>
+      <div class="accordion" id="faq">
+        {% for n in '12345'|make_list %}
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button type="button" id="faq-question{{ n }}" class="accordion-button {% if not forloop.first %}collapsed{% endif %}"
+                      data-bs-toggle="collapse"
+                      data-bs-target="#faq{{ n }}"
+                      aria-controls="faq{{ n }}"
+                      aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}">
+                {% cycle 'How accurate is a Vedanta.ai scan?'|ui 'What makes a good plant photo?'|ui 'Can I use Vedanta.ai offline?'|ui 'Is my uploaded image private?'|ui 'Does this replace an agronomist?'|ui %}
+              </button>
+            </h2>
+            <div id="faq{{ n }}"
+                 class="accordion-collapse collapse {% if forloop.first %}show{% endif %}"
+                 data-bs-parent="#faq" role="region" aria-labelledby="faq-question{{ n }}">
+              <div class="accordion-body text-secondary">
+                {% cycle 'Results include a confidence score because visual predictions always carry uncertainty. Accuracy varies with crop, symptom and image quality.'|ui 'Use natural light, keep the affected area sharp and avoid busy backgrounds.'|ui 'Vedanta.ai does not have a full offline mode. You need a connection to the website to upload photos and view saved results. AI care guidance and YouTube videos need internet access. You can open previously downloaded PDF reports offline.'|ui 'Saved images are protected by your account access. Authorized administrators can review saved marked-up scan images. Turn off Save scans in history in Settings to use private scans: new images, results, treatments and reports are not saved. Existing saved scans remain until you delete them. External AI services may process images to provide care guidance, including during private scans.'|ui 'No. It helps with early screening and education; seek local expert advice for consequential decisions.'|ui %}
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% endblock %}

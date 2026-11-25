@@ -1,0 +1,22 @@
+{% load ui_language %}
+{% if is_admin %}
+<a class="{{ link_class }}" href="/admin/dashboard/">{% ui "Dashboard" %}</a>
+<a class="{{ link_class }}" href="/admin/users/">{% ui "Users" %}</a>
+<a class="{{ link_class }}" href="/admin/history/">{% ui "Detection History" %}</a>
+<a class="{{ link_class }}" href="/admin/reports/">{% ui "Reports" %}</a>
+<a class="{{ link_class }}" href="/admin/feedback/">{% ui "Feedback" %}</a>
+<a class="{{ link_class }}" href="/admin/models/">{% ui "AI Models" %}</a>
+<a class="{{ link_class }}" href="/admin/profile/">{% ui "Profile" %}</a>
+<a class="{{ link_class }}" href="/admin/settings/">{% ui "Settings" %}</a>
+<a class="{{ link_class }} text-danger" href="/admin/logout/">{% ui "Logout" %}</a>
+{% else %}
+<a class="{{ link_class }}" href="/user/dashboard/">{% ui "Dashboard" %}</a>
+<a class="{{ link_class }}" href="/user/detect/">{% ui "Detect disease" %}</a>
+<a class="{{ link_class }}" href="/user/history/">{% ui "Detection history" %}</a>
+<a class="{{ link_class }}" href="/user/videos/">{% ui "Treatment videos" %}</a>
+<a class="{{ link_class }}" href="/user/reports/">{% ui "Reports" %}</a>
+<a class="{{ link_class }}" href="/user/feedback/">{% ui "Feedback" %}</a>
+<a class="{{ link_class }}" href="/user/profile/">{% ui "Profile" %}</a>
+<a class="{{ link_class }}" href="/user/settings/">{% ui "Settings" %}</a>
+<a class="{{ link_class }} text-danger" href="/logout/">{% ui "Logout" %}</a>
+{% endif %}

@@ -1,0 +1,126 @@
+﻿{% extends 'base/admin_base.html' %}
+{% load ui_language %}
+{% block title %}{% ui "Settings" %}{% endblock %}
+{% block content %}
+  <div class="admin-page-heading mb-4">
+    <p class="eyebrow mb-1">{% ui "Administration" %}</p>
+    <h1 class="h2 mb-1">{% ui "Settings" %}</h1>
+    <p class="text-secondary mb-0">{% ui "Manage basic platform and account settings." %}</p>
+  </div>
+
+  {% for message in messages %}
+    <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %} alert-dismissible fade show" role="alert">
+      {{ message|ui }}
+      <button class="btn-close" data-bs-dismiss="alert" aria-label="{% ui 'Close' %}"></button>
+    </div>
+  {% endfor %}
+
+  <form method="post" action="{% url 'admin_settings' %}" data-server-settings>
+    {% csrf_token %}
+    {% if settings_form.errors %}<div class="alert alert-danger" role="alert"><p>{% ui "Please correct the settings below." %}</p>{% for field in settings_form %}{% for error in field.errors %}<p class="mb-1">{{ field.label|ui }}: {{ error }}</p>{% endfor %}{% endfor %}</div>{% endif %}
+    <div class="row g-4">
+      <div class="col-12">
+        <section class="card h-100">
+          <div class="card-body p-4">
+            <h2 class="h5 mb-1">{% ui "General settings" %}</h2>
+            <p class="small text-secondary mb-4">{% ui "Basic preferences for the Vedanta.ai platform." %}</p>
+            <div class="mb-3">
+              <label for="supportEmail" class="form-label">{% ui "Support email" %}</label>
+              <input id="supportEmail" name="support_email" class="form-control" type="email" value="{{ settings_form.support_email.value|default_if_none:'' }}" required>
+              <div class="form-text">{% ui "Users can contact this address when they need help." %}</div>
+            </div>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="defaultLanguage" class="form-label">{% ui "Default language" %}</label>
+                <select id="defaultLanguage" name="default_language" class="form-select" aria-describedby="defaultLanguageHelp">
+                  <option value="en" {% if settings_form.default_language.value == 'en' %}selected{% endif %}>English</option>
+                  <option value="hi" {% if settings_form.default_language.value == 'hi' %}selected{% endif %}>हिन्दी</option>
+                  <option value="gu" {% if settings_form.default_language.value == 'gu' %}selected{% endif %}>ગુજરાતી</option>
+                </select>
+                <div class="form-text" id="defaultLanguageHelp">{% ui "Saving applies this language to this browser and sets the default for new visitors." %}</div>
+              </div>
+              <div class="col-md-6">
+                <label for="maxFileSize" class="form-label">{% ui "Maximum file size" %}</label>
+                <select id="maxFileSize" name="max_upload_mb" class="form-select">
+                  <option value="5" {% if settings_form.max_upload_mb.value|stringformat:'s' == '5' %}selected{% endif %}>5 MB</option>
+                  <option value="10" {% if settings_form.max_upload_mb.value|stringformat:'s' == '10' %}selected{% endif %}>10 MB</option>
+                  <option value="15" {% if settings_form.max_upload_mb.value|stringformat:'s' == '15' %}selected{% endif %}>15 MB</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+    </div>
+
+    <div class="settings-save-bar mt-4 mb-4">
+      <div>
+        <strong>{% ui "Settings" %}</strong>
+        <span class="small text-secondary d-block" data-settings-state>{% ui "No unsaved changes" %}</span>
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-light" type="reset">{% ui "Reset" %}</button>
+        <button class="btn btn-vedanta" type="submit"><i class="bi bi-check2 me-1"></i>{% ui "Save settings" %}</button>
+      </div>
+    </div>
+  </form>
+
+  <section class="card">
+    <div class="card-body p-4">
+      <div class="row align-items-start g-4">
+        <div class="col-lg-4">
+          <h2 class="h5 mb-1">{% ui "Change password" %}</h2>
+          <p class="small text-secondary mb-0">{% ui "Password must contain at least 8 characters, one uppercase letter, and one special character." %}</p>
+        </div>
+        <div class="col-lg-8">
+          <form method="post" action="/admin/profile/" class="needs-validation" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="action" value="password">
+            <input type="hidden" name="next" value="/admin/settings/">
+            <div class="mb-3">
+              <label for="currentPassword" class="form-label">{% ui "Current password" %}</label>
+              <input id="currentPassword" name="current_password" class="form-control" type="password" autocomplete="current-password" required>
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label for="newPassword" class="form-label">{% ui "New password" %}</label>
+                <input id="newPassword" name="new_password" class="form-control" type="password" minlength="8" autocomplete="new-password" required>
+              </div>
+              <div class="col-md-6">
+                <label for="confirmPassword" class="form-label">{% ui "Confirm new password" %}</label>
+                <input id="confirmPassword" name="confirm_password" class="form-control" type="password" minlength="8" autocomplete="new-password" required>
+              </div>
+            </div>
+            <button class="btn btn-light" type="submit"><i class="bi bi-key me-1"></i>{% ui "Update password" %}</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div class="toast" id="settingsSavedToast" role="status" aria-live="polite" aria-atomic="true">
+      <div class="toast-header">
+        <i class="bi bi-check-circle-fill text-success me-2"></i>
+        <strong class="me-auto">{% ui "Settings saved" %}</strong>
+        <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="{% ui "Close" %}"></button>
+      </div>
+      <div class="toast-body">{% ui "Your platform settings have been updated." %}</div>
+    </div>
+  </div>
+<script>
+(function(){
+  const form=document.querySelector('[data-server-settings]');if(!form)return;
+  const ui=text=>window.VedantaI18n?.t(text)||text;
+  const label=form.querySelector('[data-settings-state]');
+  const submit=form.querySelector('button[type="submit"]');
+  const markChanged=()=>{label.textContent=ui('Unsaved changes');};
+  form.addEventListener('input',markChanged);form.addEventListener('change',markChanged);
+  form.addEventListener('reset',()=>{label.textContent=ui('No unsaved changes');});
+  form.addEventListener('submit',()=>{submit.disabled=true;submit.textContent=ui('Saving...');label.textContent=ui('Saving...');});
+  window.addEventListener('pageshow',event=>{if(event.persisted)window.location.reload();});
+})();
+</script>
+{% endblock %}
+

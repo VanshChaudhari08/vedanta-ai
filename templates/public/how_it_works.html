@@ -1,0 +1,35 @@
+{% extends 'base/public_base.html' %}
+{% load ui_language %}
+{% block page_metadata %}<meta name="description" content="{% ui 'Learn how Vedanta.ai works: upload a clear leaf photo, review AI disease predictions and care guidance, then view, download or print your saved report.' %}">{% endblock %}
+{% block title %}How it works · Vedanta.ai{% endblock %}
+{% block content %}
+  <section class="section-space">
+    <div class="container">
+      <div class="text-center mx-auto mb-5" style="max-width:700px">
+        <p class="eyebrow">{% ui "Three simple steps" %}</p>
+        <h1 class="display-5 fw-bold">{% ui "From leaf photo to care plan" %}</h1>
+        <p class="lead text-secondary">{% ui "Vedanta.ai keeps the workflow clear without hiding uncertainty." %}</p>
+      </div>
+      <div class="row g-4">
+        {% for n in '123'|make_list %}
+          <div class="col-lg-4">
+            <article class="card h-100 p-4">
+              <span class="display-5 fw-bold text-vedanta">0{{ forloop.counter }}</span>
+              <h2 class="h4 mt-4">{% cycle 'Capture a clear image'|ui 'Let the model assess it'|ui 'Review and act'|ui %}</h2>
+              <p class="text-secondary">
+                {% cycle 'Place one affected leaf in good, natural light and keep it in focus.'|ui 'The scan compares visible patterns and returns likely conditions with confidence.'|ui 'Explore symptoms, treatment options and prevention, then view, download or print your automatically saved report.'|ui %}
+              </p>
+            </article>
+          </div>
+        {% endfor %}
+      </div>
+      <div class="alert alert-success mt-5">
+        <i class="bi bi-shield-check me-2">
+        </i>{% ui "Vedanta.ai guidance supports—not replaces—professional agricultural advice." %}
+      </div>
+      <div class="text-center mt-4">
+        <a class="btn btn-vedanta btn-lg" href="{% if is_admin %}/admin/dashboard/{% elif user_authenticated %}/user/detect/{% else %}/register/{% endif %}">{% if is_admin %}{% ui "Dashboard" %}{% else %}{% ui "Start scanning" %}{% endif %}</a>
+      </div>
+    </div>
+  </section>
+{% endblock %}

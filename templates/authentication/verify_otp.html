@@ -1,0 +1,12 @@
+﻿{% extends 'base/public_base.html' %}{% load static ui_language %}
+{% block title %}{% ui 'Verify Your Email' %} · Vedanta.ai{% endblock %}
+{% block content %}<section class="section-space"><div class="container"><div class="card mx-auto p-4" style="max-width:500px"><div class="card-body">
+{% include 'components/auth_brand.html' %}<div class="text-center mt-4 mb-3"><img src="{% static 'icons/mail-verify.svg' %}" width="72" height="72" alt="{% ui 'Email verification' %}"></div><h1 class="h2">{% ui 'Verify Your Email' %}</h1><p class="text-secondary">{% ui 'Enter the 6-digit verification code sent to your email.' %}</p><p class="small text-secondary">{{ confirmation }}</p>
+<div class="alert d-none" role="status" aria-live="polite" data-recovery-status></div>
+<form method="post" action="{% url 'api_verify_otp' %}" data-recovery-form data-loading="{% ui 'Verifying...' %}">{% csrf_token %}
+<label class="form-label fw-semibold" for="verificationCode">{% ui 'Verification code' %}</label><input class="form-control mb-3 text-center fs-4" style="letter-spacing:.35em;font-weight:600;min-height:56px" id="verificationCode" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required aria-describedby="otpTimer">
+<p class="small text-secondary" id="otpTimer" data-otp-expires="{{ expires_at }}">{% ui 'Code expires in' %} <span data-otp-countdown></span></p>
+<button class="btn btn-vedanta w-100" type="submit" data-recovery-submit>{% ui 'Verify OTP' %}</button></form>
+<form method="post" action="{% url 'api_resend_otp' %}" class="mt-3" data-recovery-form data-loading="{% ui 'Sending...' %}">{% csrf_token %}<button class="btn btn-outline-success w-100" type="submit" data-recovery-submit data-resend-at="{{ resend_at }}">{% ui 'Resend OTP' %}</button><p class="small text-secondary mt-2" aria-live="polite">{% ui 'Resend available in' %} <span data-resend-countdown></span></p></form>
+<a class="btn btn-link w-100 mt-2" href="{% url 'forgot_password' %}">{% ui 'Back' %}</a>
+</div></div></div></section><script src="{% static 'js/password-recovery.js' %}?v=1" defer></script>{% endblock %}

@@ -1,0 +1,123 @@
+{% extends 'base/public_base.html' %}
+{% load ui_language %}
+{% load static %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'css/home-leaf-stack.css' %}?v=2">{% endblock %}
+{% block title %}AI plant disease detection · Vedanta.ai{% endblock %}
+{% block content %}
+  <section class="hero modern-hero hero-simple">
+    <div class="container position-relative">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-7 text-center text-lg-start">
+          <div class="hero-badge">
+            <span class="live-dot"> </span>{% ui "AI-powered plant health companion" %}
+          </div>
+          <h1 class="display-title mt-4 mb-4">
+            {% ui "Diagnose plant problems." %}
+            <br>
+            <span class="gradient-text">{% ui "Grow with confidence." %}</span>
+          </h1>
+          <p class="lead text-secondary hero-copy mx-auto mx-lg-0">{% ui "Upload one clear leaf photo and get understandable disease insights, treatment guidance, and prevention videos." %}</p>
+          <div class="d-flex flex-wrap justify-content-center justify-content-lg-start gap-3 mt-4">
+            <a class="btn btn-vedanta btn-lg hero-cta"
+               href="{% if is_admin %}/admin/dashboard/{% elif user_authenticated %}/user/detect/{% else %}/register/{% endif %}">{% if is_admin %}{% ui "Dashboard" %}{% else %}{% ui "Start free scan" %}{% endif %} <i class="bi bi-arrow-up-right">
+            </i>
+          </a>
+          <a class="btn btn-ghost btn-lg" href="/how-it-works/">
+            <i class="bi bi-play-circle-fill">
+            </i>{% ui "How it works" %}</a>
+          </div>
+          <div class="d-flex flex-wrap justify-content-center justify-content-lg-start gap-4 mt-5 small">
+            <span>
+              <i class="bi bi-check-circle-fill text-success">
+              </i> {% ui "Fast analysis" %}</span>
+              <span>
+                <i class="bi bi-check-circle-fill text-success">
+                </i> {% ui "Clear treatments" %}</span>
+                <span>
+                  <i class="bi bi-check-circle-fill text-success">
+                  </i> {% ui "Prevention guidance" %}</span>
+                </div>
+              </div>
+              <div class="col-lg-5">
+                {% if home_leaf_images %}
+                <section class="home-leaf-stack" data-home-leaf-stack aria-label="{% ui 'Plant detection examples' %}">
+                  <div class="leaf-stack-window">
+                    <div class="leaf-stack-stage" data-stack-stage tabindex="0" role="region" aria-roledescription="{% ui 'carousel' %}" aria-label="{% ui 'Plant detection examples. Use the arrow keys or swipe to change images.' %}">
+                      {% for image in home_leaf_images %}
+                      <div class="leaf-stack-card" data-stack-card data-pos="{% if forloop.counter0 < 3 %}{{ forloop.counter0 }}{% else %}3{% endif %}" aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}" data-label="{{ image.label }}">
+                        <img class="leaf-stack-sharp" src="{% static image.path %}" alt="{{ image.label }} {% ui 'leaf detection example' %}" draggable="false" decoding="async" {% if forloop.first %}fetchpriority="high"{% endif %}>
+                        <img class="leaf-stack-blur" src="{% static image.path %}" alt="" aria-hidden="true" draggable="false" decoding="async">
+                      </div>
+                      {% endfor %}
+                    </div>
+                  </div>
+                </section>
+                {% else %}
+                <div class="hero-plant-visual">
+                  <img src="{% static 'icons/plant.png' %}?v=plant-1"
+                       alt="Healthy plant supported by Vedanta.ai">
+                </div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+      </section>
+<section class="section-space feature-section">
+        <div class="container">
+          <div class="row align-items-end mb-5 g-3">
+            <div class="col-lg-7">
+              <p class="eyebrow">{% ui "Simple plant care" %}</p>
+              <h2 class="display-6 fw-bold mb-0">{% ui "From leaf photo to safer next steps." %}</h2>
+            </div>
+            <div class="col-lg-5">
+              <p class="text-secondary mb-0">{% ui "A calm, clear workflow built for growers, students, and anyone who wants healthier plants." %}</p>
+            </div>
+          </div>
+          <div class="row g-4">
+            <div class="col-md-4">
+              <article class="feature-card feature-primary">
+                <div class="icon-tile mb-4">
+                  <i class="bi bi-camera-fill">
+                  </i>
+                </div>
+                <span class="feature-number">01</span>
+                <h3>{% ui "Upload and detect" %}</h3>
+                <p>{% ui "Choose a focused leaf image and receive a clear visual assessment." %}</p>
+                <a href="{% if is_admin %}/admin/history/{% else %}/user/detect/{% endif %}">{% if is_admin %}{% ui "Detection History" %}{% else %}{% ui "Try detection" %}{% endif %} <i class="bi bi-arrow-right">
+                </i>
+              </a>
+            </article>
+          </div>
+          <div class="col-md-4">
+            <article class="feature-card">
+              <div class="icon-tile mb-4">
+                <i class="bi bi-journal-medical">
+                </i>
+              </div>
+              <span class="feature-number">02</span>
+              <h3>{% ui "Understand the disease" %}</h3>
+              <p>{% ui "Review symptoms, severity, treatment options, and responsible-use notes." %}</p>
+              <a href="/features/">{% ui "Explore features" %} <i class="bi bi-arrow-right">
+              </i>
+            </a>
+          </article>
+        </div>
+        <div class="col-md-4">
+          <article class="feature-card">
+            <div class="icon-tile mb-4">
+              <i class="bi bi-youtube">
+              </i>
+            </div>
+            <span class="feature-number">03</span>
+            <h3>{% ui "Watch treatment guides" %}</h3>
+            <p>{% ui "Discover disease-specific YouTube videos for care and prevention." %}</p>
+            <a href="{% if is_admin %}/how-it-works/{% else %}/user/videos/{% endif %}">{% if is_admin %}{% ui "How it works" %}{% else %}{% ui "Browse videos" %}{% endif %} <i class="bi bi-arrow-right">
+            </i>
+          </a>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/home-leaf-stack.js' %}?v=2" defer></script>{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'base/public_base.html' %}
+{% load ui_language %}
+
+{% block title %}Create account · Vedanta.ai{% endblock %}
+
+{% block content %}
+  <section class="section-space">
+    <div class="container">
+      <div class="card mx-auto p-3 p-md-4" style="max-width: 560px;">
+        <div class="card-body">
+          {% include 'components/auth_brand.html' %}
+
+          <p class="eyebrow">{% ui "Get started" %}</p>
+          <h1 class="h2">{% ui "Create your Vedanta.ai account" %}</h1>
+          <p class="text-secondary">
+            {% ui "Register to access disease detection and your private plant-health workspace." %}
+          </p>
+
+          {% if register_error %}
+            <div class="alert alert-danger" role="alert">
+              {{ register_error|ui }}
+            </div>
+          {% endif %}
+
+          {% if register_errors %}<div class="alert alert-danger" role="alert">{% for error in register_errors %}<p class="mb-1">{{ error|ui }}</p>{% endfor %}</div>{% endif %}
+          <form method="post" class="needs-validation" novalidate>
+            {% csrf_token %}
+
+            {% include 'components/form_field.html' with id='fullName' name='name' label='Full name' required=True %}
+            {% include 'components/form_field.html' with id='registerEmail' name='email' label='Email address' field_type='email' required=True %}
+
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3"><label class="form-label fw-semibold" for="password">{% ui "Password" %}</label><input class="form-control" type="password" id="password" name="password" minlength="8" autocomplete="new-password" aria-describedby="registerPasswordHelp" required><div class="invalid-feedback">{% ui "Password must contain at least 8 characters, one uppercase letter, and one special character." %}</div></div>
+              </div>
+              <div class="col-md-6">
+                {% include 'components/form_field.html' with id='confirmPassword' name='confirm_password' label='Confirm password' field_type='password' required=True %}
+              </div>
+            </div>
+
+            <p class="small text-secondary" id="registerPasswordHelp">{% ui "Password must contain at least 8 characters, one uppercase letter, and one special character." %}</p>
+            <div class="form-check mb-4">
+              <input class="form-check-input" type="checkbox" id="terms" required>
+              <label class="form-check-label" for="terms">
+                {% ui "I agree to the terms and privacy policy." %}
+              </label>
+            </div>
+
+            <button class="btn btn-vedanta w-100" type="submit">{% ui "Create account" %}</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

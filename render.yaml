@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: vedanta
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements-render.txt && python manage.py collectstatic --noinput
+    startCommand: python manage.py migrate --noinput && gunicorn vedanta.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --timeout 180
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: SERVE_STATIC_FILES
+        value: "1"
+      - key: TRUST_HTTPS_PROXY
+        value: "1"

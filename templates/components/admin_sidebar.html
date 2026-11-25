@@ -1,0 +1,11 @@
+{% load ui_language %}
+{% load static %}
+<aside class="app-sidebar d-none d-lg-block" aria-label="Admin navigation">
+  <a class="brand d-flex align-items-center gap-2 mb-1"
+     href="/admin/dashboard/">
+  <img width="34"
+       src="{% static 'icons/plant_logo.svg' %}?v=leaf-detect-v3"
+       alt="">Vedanta.ai</a>
+  <p class="small opacity-75 mb-4 ps-1">{% ui "Admin workspace" %}</p>
+  {% include 'components/admin_nav.html' %}
+</aside>

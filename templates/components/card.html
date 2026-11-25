@@ -1,0 +1,9 @@
+<article class="card h-100">
+  <div class="card-body">
+    <h2 class="h5">{{ card_title }}</h2>
+    <p class="text-secondary mb-0">{{ card_body }}</p>
+  </div>
+  {% if card_footer %}
+    <div class="card-footer bg-transparent">{{ card_footer }}</div>
+  {% endif %}
+</article>

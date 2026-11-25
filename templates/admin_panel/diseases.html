@@ -1,0 +1,65 @@
+{% extends 'base/admin_base.html' %}
+{% block title %}Diseases management{% endblock %}
+{% block content %}
+  {% include 'components/page_header.html' with eyebrow='Content' title='Diseases' subtitle='Maintain disease reference information shown to users.' action_url='#diseaseForm' action_label='Add disease' %}
+  <div class="d-flex justify-content-end mb-3">
+    <button class="btn btn-light">
+      <i class="bi bi-file-earmark-arrow-up">
+      </i>Bulk import
+    </button>
+  </div>
+  <div class="card mb-4">
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead>
+          <tr>
+            <th>Disease</th>
+            <th>Type</th>
+            <th>Symptoms</th>
+            <th>Causes</th>
+            <th>Treatments</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for n in '1234'|make_list %}
+            <tr>
+              <td class="fw-semibold">{% cycle 'Tomato early blight' 'Potato late blight' 'Apple scab' 'Grape black rot' %}</td>
+              <td>{% cycle 'Fungal' 'Fungal' 'Fungal' 'Bacterial' %}</td>
+              <td>4</td>
+              <td>3</td>
+              <td>6</td>
+              <td>
+                <button class="btn btn-sm btn-light">
+                  <i class="bi bi-pencil">
+                  </i>
+                </button>
+                <button class="btn btn-sm btn-outline-danger">
+                  <i class="bi bi-trash">
+                  </i>
+                </button>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <form class="card" id="diseaseForm">
+    <div class="card-body p-4">
+      <h2 class="h5">Add / edit disease</h2>
+      <div class="row">
+        <div class="col-md-6">{% include 'components/form_field.html' with id='diseaseName' label='Disease name' %}</div>
+        <div class="col-md-6">
+          {% include 'components/form_field.html' with id='diseaseType' label='Type' field_type='select' %}
+        </div>
+      </div>
+      {% for n in '1234'|make_list %}
+        <label class="form-label" for="diseaseText{{ n }}">{% cycle 'Symptoms' 'Causes' 'Treatments' 'Prevention' %}</label>
+        <textarea class="form-control mb-3" id="diseaseText{{ n }}" rows="3">
+</textarea>
+      {% endfor %}
+      <button class="btn btn-vedanta">Save disease</button>
+    </div>
+  </form>
+{% endblock %}

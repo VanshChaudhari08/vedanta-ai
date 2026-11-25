@@ -1,0 +1,18 @@
+{% load ui_language %}
+<div class="mb-3">
+  <label class="form-label fw-semibold" for="{{ id }}">{{ label|ui }}</label>
+  {% if field_type == 'select' %}
+    <select class="form-select" id="{{ id }}" name="{{ name|default:id }}">
+      <option>{{ placeholder|default:'Choose an option'|ui }}</option>
+    </select>
+  {% else %}
+    <input class="form-control"
+           type="{{ field_type|default:'text' }}"
+           id="{{ id }}"
+           name="{{ name|default:id }}"
+           placeholder="{{ placeholder|ui }}"
+           value="{{ value|default:'' }}"
+           {% if required %}required{% endif %}>
+  {% endif %}
+  <div class="invalid-feedback">{% ui "Please fill in this field." %}</div>
+</div>

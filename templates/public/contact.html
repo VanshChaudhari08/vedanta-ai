@@ -1,0 +1,117 @@
+{% extends 'base/public_base.html' %}
+{% load ui_language static %}
+{% block page_metadata %}<meta name="description" content="{% ui 'Contact Vedanta.ai for help with plant scans, saved reports and disease information. Email support or copy the support address to send an enquiry.' %}">{% endblock %}
+{% block title %}Contact · Vedanta.ai{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'css/contact-support.css' %}?v=1">{% endblock %}
+{% block content %}
+  <section class="section-space contact-page">
+    <div class="container">
+      <div class="row justify-content-center text-center mb-5">
+        <div class="col-lg-8">
+          <p class="eyebrow mb-2">{% ui "Vedanta.ai support" %}</p>
+          <h1 class="display-5 fw-bold mb-3">{% ui "Help with plant disease detection" %}</h1>
+          <p class="lead text-secondary mb-0">{% ui "Contact us about leaf-image scans, detection results, plant-health reports, or disease information available in Vedanta.ai." %}</p>
+        </div>
+      </div>
+
+      <div class="row g-4 justify-content-center">
+        <div class="col-md-6 col-xl-4">
+          <article class="card contact-option-card h-100">
+            <div class="card-body p-4">
+              <span class="icon-tile mb-4"><i class="bi bi-camera"></i></span>
+              <h2 class="h5">{% ui "Detection support" %}</h2>
+              <p class="text-secondary">{% ui "Get help when a leaf image does not upload, a scan cannot complete, or a detection result needs clarification." %}</p>
+              <a class="btn btn-vedanta w-100" data-contact-email href="mailto:{{ platform_settings.support_email|default:'support@vedanta.ai'|urlencode:'@' }}?subject=Detection%20support"><i class="bi bi-envelope"></i>{% ui "Email detection support" %}</a>
+            </div>
+          </article>
+        </div>
+        <div class="col-md-6 col-xl-4">
+          <article class="card contact-option-card h-100">
+            <div class="card-body p-4">
+              <span class="icon-tile mb-4"><i class="bi bi-file-earmark-text"></i></span>
+              <h2 class="h5">{% ui "History and reports" %}</h2>
+              <p class="text-secondary">{% ui "Ask about saved detection history, report status, PDF downloads, or information shown in a plant-health report." %}</p>
+              <a class="btn btn-light w-100" data-contact-email href="mailto:{{ platform_settings.support_email|default:'support@vedanta.ai'|urlencode:'@' }}?subject=History%20and%20report%20support"><i class="bi bi-envelope"></i>{% ui "Get report help" %}</a>
+            </div>
+          </article>
+        </div>
+        <div class="col-md-6 col-xl-4">
+          <article class="card contact-option-card h-100">
+            <div class="card-body p-4">
+              <span class="icon-tile mb-4"><i class="bi bi-book"></i></span>
+              <h2 class="h5">{% ui "Disease information" %}</h2>
+              <p class="text-secondary">{% ui "Suggest a plant disease, report unclear library content, or share feedback about symptoms and treatment guidance." %}</p>
+              <a class="btn btn-light w-100" data-contact-email href="mailto:{{ platform_settings.support_email|default:'support@vedanta.ai'|urlencode:'@' }}?subject=Disease%20information%20enquiry"><i class="bi bi-envelope"></i>{% ui "Email disease information support" %}</a>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="card bg-soft border-0 mt-4">
+        <div class="card-body p-4 text-center">
+          <h2 class="h5">{% ui "Support email" %}</h2>
+          <label class="visually-hidden" for="contactSupportAddress">{% ui "Support email" %}</label>
+          <input class="form-control text-center mb-3" id="contactSupportAddress" value="{{ platform_settings.support_email|default:'support@vedanta.ai' }}" readonly>
+          <button type="button" class="btn btn-vedanta mb-2" data-contact-copy data-copy-target="contactSupportAddress">{% ui "Copy email address" %}</button>
+          <p class="small mb-2" data-contact-copy-status role="status" aria-live="polite"></p>
+          <p class="text-secondary mb-0">{% ui "Choose a support topic to open your contact options, or copy this address into your email service. No account or completed scan is required." %}</p>
+        </div>
+      </div>
+
+      <div class="row g-4 mt-4">
+        <div class="col-lg-7">
+          <section class="card h-100">
+            <div class="card-body p-4 p-lg-5">
+              <h2 class="h4 mb-3">{% ui "What to include in your message" %}</h2>
+              <div class="contact-checklist">
+                <div><i class="bi bi-check-circle-fill"></i><span>{% ui "Your Vedanta.ai account email, if the question relates to your account" %}</span></div>
+                <div><i class="bi bi-check-circle-fill"></i><span>{% ui "The plant name and the page where the issue occurred" %}</span></div>
+                <div><i class="bi bi-check-circle-fill"></i><span>{% ui "The detection or report ID, when available" %}</span></div>
+                <div><i class="bi bi-check-circle-fill"></i><span>{% ui "A brief explanation of the problem—without including your password" %}</span></div>
+              </div>
+            </div>
+          </section>
+        </div>
+        <div class="col-lg-5">
+          <section class="card bg-soft border-0 h-100">
+            <div class="card-body p-4 p-lg-5 d-flex flex-column">
+              <span class="icon-tile mb-4"><i class="bi bi-question-circle"></i></span>
+              <h2 class="h4">{% ui "Find help first" %}</h2>
+              <p class="text-secondary">{% ui "The FAQ explains common questions about images, results, accounts, and how Vedanta.ai should be used." %}</p>
+              <div class="d-grid gap-2 mt-auto">
+                <a class="btn btn-vedanta" href="/faq/">{% ui "Read frequently asked questions" %}</a>
+                <a class="btn btn-light" href="/how-it-works/">{% ui "See how detection works" %}</a>
+                <a class="btn btn-light" href="/features/">{% ui "Explore platform features" %}</a>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div class="alert alert-light border mt-4 mb-0 text-center">
+        <i class="bi bi-info-circle me-2 text-vedanta"></i>{% ui "Vedanta.ai provides informational guidance and does not replace advice from a qualified agricultural professional." %}
+      </div>
+    </div>
+  </section>
+  <dialog class="contact-email-dialog" data-contact-dialog aria-labelledby="contactEmailTitle"
+          data-copied-message="{% ui 'Email address copied. Paste it into your email service.' %}"
+          data-copy-failed-message="{% ui 'Select and copy the email address above.' %}">
+    <div class="contact-email-dialog-body">
+      <h2 class="h4 mb-2" id="contactEmailTitle">{% ui "Contact support" %}</h2>
+      <p class="text-secondary">{% ui "Choose where to write your message. You send it from your own email account." %}</p>
+      <label class="form-label" for="contactDialogAddress">{% ui "Support email" %}</label>
+      <input class="form-control mb-3" id="contactDialogAddress" readonly>
+      <p class="mb-3"><strong>{% ui "Subject" %}:</strong> <span data-contact-subject></span></p>
+      <div class="contact-email-options">
+        <a class="btn btn-vedanta" data-contact-gmail href="https://mail.google.com/" target="_blank" rel="noopener noreferrer">{% ui "Open Gmail" %}</a>
+        <a class="btn btn-light" data-contact-outlook href="https://outlook.live.com/" target="_blank" rel="noopener noreferrer">{% ui "Open Outlook" %}</a>
+        <button type="button" class="btn btn-light" data-contact-copy data-copy-target="contactDialogAddress">{% ui "Copy email address" %}</button>
+      </div>
+      <p class="small mt-3 mb-0" data-contact-copy-status role="status" aria-live="polite"></p>
+      <form method="dialog" class="mt-4"><button class="btn btn-outline-secondary" type="submit">{% ui "Close" %}</button></form>
+    </div>
+  </dialog>
+{% endblock %}
+
+
+{% block scripts %}<script src="{% static 'js/contact-support.js' %}?v=2" defer></script>{% endblock %}

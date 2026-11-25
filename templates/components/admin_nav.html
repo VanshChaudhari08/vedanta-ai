@@ -1,0 +1,37 @@
+{% load ui_language %}
+<nav class="nav flex-column gap-1 admin-menu">
+  <span class="nav-section">{% ui "Administration" %}</span>
+  <a class="nav-link" href="/admin/dashboard/">
+    <i class="bi bi-grid-1x2">
+    </i>{% ui "Dashboard" %}</a>
+    <a class="nav-link" href="/admin/users/">
+      <i class="bi bi-people">
+      </i>{% ui "Users" %}</a>
+
+      <a class="nav-link" href="/admin/history/">
+        <i class="bi bi-clock-history">
+        </i>{% ui "Detection History" %}</a>
+        <a class="nav-link" href="/admin/reports/">
+          <i class="bi bi-file-earmark-bar-graph">
+          </i>{% ui "Reports" %}</a>
+          <a class="nav-link" href="/admin/feedback/">
+            <i class="bi bi-chat-left-text">
+            </i>{% ui "Feedback" %}</a>
+          <a class="nav-link" href="/admin/models/">
+            <i class="bi bi-cpu">
+            </i>{% ui "AI Models" %}</a>
+            <a class="nav-link" href="/admin/profile/">
+              <i class="bi bi-person-circle">
+              </i>{% ui "Profile" %}</a>
+              <a class="nav-link" href="/admin/settings/">
+                <i class="bi bi-gear">
+                </i>{% ui "Settings" %}</a>
+                <a class="nav-link" href="{% url 'admin_audit_logs' %}"><i class="bi bi-journal-text"></i>{% ui "Audit logs" %}</a>
+                <div class="mt-auto pt-3">
+                  <a class="nav-link logout-link" href="/admin/logout/">
+                    <i class="bi bi-box-arrow-left">
+                    </i>{% ui "Logout" %}</a>
+                  </div>
+                </nav>
+
+

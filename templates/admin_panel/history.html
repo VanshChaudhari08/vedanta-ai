@@ -1,0 +1,116 @@
+{% extends 'base/admin_base.html' %}
+{% load ui_language %}
+{% block title %}{% ui "Detection History" %}{% endblock %}
+{% block content %}
+  <div class="admin-page-heading mb-4">
+    <p class="eyebrow mb-1">{% ui "Audit & Monitoring" %}</p>
+    <h1 class="h2 mb-1">{% ui "Global Detection History" %}</h1>
+    <p class="text-secondary mb-0">{% ui "Search and filter plant disease scans across all user accounts." %}</p>
+  </div>
+
+  <div class="d-flex justify-content-end mb-4"><button class="btn btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#clearAdminHistory">{% ui "Clear history" %}</button></div>
+  {% if date_error %}<div class="alert alert-danger" role="alert">{{ date_error|ui }}</div>{% endif %}
+  {% for message in messages %}<div class="alert alert-success" role="status">{{ message|ui }}</div>{% endfor %}
+  <form method="get" action="/admin/history/" class="card mb-4 border-0 shadow-sm">
+    <div class="card-body">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-3">
+          <label class="form-label fw-semibold" for="fromDate"><i class="bi bi-calendar-event me-1"></i> {% ui "From Date" %}</label>
+          <input class="form-control" type="date" id="fromDate" name="from_date" value="{{ from_date }}">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-semibold" for="toDate"><i class="bi bi-calendar-check me-1"></i> {% ui "To Date" %}</label>
+          <input class="form-control" type="date" id="toDate" name="to_date" value="{{ to_date }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold" for="q"><i class="bi bi-search me-1"></i> {% ui "Search Query" %}</label>
+          <input class="form-control" type="text" id="q" name="q" value="{{ query }}" placeholder="{% ui "Search by user email or disease name..." %}">
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+          <button class="btn btn-vedanta w-100" type="submit">
+            <i class="bi bi-funnel me-1"></i> {% ui "Filter" %}
+          </button>
+          {% if from_date or to_date or query %}
+            <a class="btn btn-outline-secondary" href="/admin/history/" title="{% ui "Reset Filters" %}"><i class="bi bi-arrow-counterclockwise"></i></a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <div class="card admin-data-card border-0 shadow-sm mb-4">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0 admin-history-table admin-responsive-table" id="adminHistoryTable">
+        <thead>
+          <tr>
+            <th scope="col">{% ui "Thumbnail" %}</th>
+            <th scope="col">{% ui "Diagnosed Disease" %}</th>
+            <th scope="col">{% ui "User Account" %}</th>
+            <th scope="col">{% ui "Scan Date & Time" %}</th>
+            <th scope="col">{% ui "AI Confidence" %}</th>
+            <th scope="col">{% ui "Severity" %}</th>
+            <th scope="col" class="text-end">{% ui "Actions" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for session in sessions %}
+            <tr>
+              <td data-label="{% ui "Thumbnail" %}">
+                <img src="{{ session.image_path|default:'/static/images/leaf-placeholder.svg' }}" class="rounded-3 border" style="width:48px; height:48px; object-fit:cover;" alt="Leaf scan thumbnail">
+              </td>
+              <td data-label="{% ui "Diagnosed Disease" %}">
+                <strong class="d-block text-dark">{% firstof session.result.analysis_json.disease_name session.result.disease.disease_name "Plant Leaf Scan" %}</strong>
+                <small class="text-muted">{{ session.result.disease.species.common_name|default:"Crop"|ui }}</small>
+              </td>
+              <td data-label="{% ui "User Account" %}">
+                <span class="d-block text-dark fw-semibold">{% firstof session.user.get_full_name session.user.username "Guest User" %}</span>
+                <small class="text-muted history-email">{{ session.user.email }}</small>
+              </td>
+              <td data-label="{% ui "Scan Date & Time" %}"><span class="d-block text-nowrap">{{ session.created_at|date:"d M Y" }}</span><small class="text-secondary text-nowrap">{{ session.created_at|date:"H:i" }}</small></td>
+              <td data-label="{% ui "AI Confidence" %}">
+                <span class="fw-bold text-success">{% if session.result and session.result.confidence_score != None %}{{ session.result.confidence_score }}%{% else %}Unavailable{% endif %}</span>
+              </td>
+              <td data-label="{% ui "Severity" %}">
+                <span class="badge {% if session.result.severity == 'Critical' %}bg-danger{% elif session.result.severity == 'High' %}bg-warning text-dark{% else %}bg-success{% endif %}">
+                  {{ session.result.severity|default:"Unknown"|ui }}
+                </span>
+              </td>
+              <td class="text-end" data-label="{% ui 'Actions' %}">
+                <div class="history-row-actions d-flex flex-wrap justify-content-end gap-2">
+{% if session.result %}
+                <a class="btn btn-sm btn-vedanta" href="{% url 'admin_scan_detail' session.id %}" target="_blank">
+                  <i class="bi bi-eye me-1"></i> {% ui "Inspect" %}
+                </a>
+{% else %}<span class="small text-secondary">{% ui "Result unavailable" %}</span>{% endif %}
+                <button class="btn btn-sm btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#deleteScan{{ session.pk }}">{% ui "Delete" %}</button>
+                </div>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="7" class="text-center py-5 text-secondary">
+                <i class="bi bi-inbox fs-1 d-block mb-2 text-muted"></i>
+                {% ui "No global scan records found matching your date or search filters." %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% if page_obj.paginator.num_pages > 1 %}<nav class="d-flex align-items-center justify-content-between gap-2 mb-4" aria-label="{% ui "History pages" %}">{% if page_obj.has_previous %}<a class="btn btn-sm btn-light" href="?{{ filter_query }}&amp;page={{ page_obj.previous_page_number }}">{% ui "Previous" %}</a>{% endif %}<span class="small">{% ui "Page" %} {{ page_obj.number }} / {{ page_obj.paginator.num_pages }} · {{ page_obj.paginator.count }} {% ui "Records" %}</span>{% if page_obj.has_next %}<a class="btn btn-sm btn-light" href="?{{ filter_query }}&amp;page={{ page_obj.next_page_number }}">{% ui "Next" %}</a>{% endif %}</nav>{% endif %}
+  {% for session in sessions %}
+  <div class="modal fade" id="deleteScan{{ session.pk }}" tabindex="-1" aria-labelledby="deleteScanTitle{{ session.pk }}" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+      <div class="modal-header"><h2 class="modal-title h5" id="deleteScanTitle{{ session.pk }}">{% ui "Delete scan" %} #{{ session.pk }}</h2><button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="{% ui 'Close' %}"></button></div>
+      <div class="modal-body"><p>{% ui "This permanently deletes this scan, its results, treatments, reports, feedback and saved images." %}</p></div>
+      <div class="modal-footer"><button class="btn btn-light" type="button" data-bs-dismiss="modal">{% ui "Cancel" %}</button><form method="post" action="{% url 'admin_scan_delete' session.pk %}">{% csrf_token %}{% include 'components/admin_list_return.html' %}<button class="btn btn-danger" type="submit">{% ui "Delete scan" %}</button></form></div>
+    </div></div>
+  </div>
+  {% endfor %}
+  <div class="modal fade" id="clearAdminHistory" tabindex="-1" aria-labelledby="clearAdminHistoryTitle" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header"><h2 class="modal-title h5" id="clearAdminHistoryTitle">{% ui "Clear all scan history?" %}</h2><button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="{% ui 'Close' %}"></button></div>
+    <div class="modal-body"><p>{% ui "This permanently deletes all saved scans for all users, including results, treatments, reports, feedback and images. This applies to all records, not just the current filters. User accounts are kept." %}</p></div>
+    <div class="modal-footer"><button class="btn btn-light" type="button" data-bs-dismiss="modal">{% ui "Cancel" %}</button><form method="post" action="{% url 'admin_history_clear' %}">{% csrf_token %}<input type="hidden" name="confirm" value="clear_all_history"><button class="btn btn-danger" type="submit">{% ui "Clear history" %}</button></form></div>
+  </div></div></div>
+{% endblock %}

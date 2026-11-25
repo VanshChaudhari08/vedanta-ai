@@ -1,0 +1,162 @@
+{% extends 'base/user_base.html' %}
+{% load ui_language %}
+{% load static %}
+{% block title %}Detect disease · Vedanta.ai{% endblock %}
+{% block content %}
+  <link rel="stylesheet" href="{% static 'css/leaf-camera.css' %}?v=1">
+  <link rel="stylesheet" href="{% static 'css/scan-loader.css' %}?v=3">
+  <div id="detectHeading">{% include 'components/page_header.html' with eyebrow='AI detection' title='Scan a plant leaf' subtitle='Upload a clear leaf photo to analyze plant health, detect disease spots, and view diagnostic recommendations.' %}</div>
+  
+  {% if error %}
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i> {{ error }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{% ui "Close" %}"></button>
+    </div>
+  {% endif %}
+
+  <form method="post" action="/user/detect/" enctype="multipart/form-data" id="detectForm" data-max-upload-bytes="{{ platform_settings.max_upload_bytes|default:'10485760' }}">
+    {% csrf_token %}
+    <div class="row g-4">
+      <div class="col-xl-8">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body p-3 p-md-4">
+            <div class="upload-zone border-2 border-dashed rounded-4 p-4 text-center bg-light" data-drop-zone style="border-color:#cbd5e1!important;">
+              <div>
+                <div class="mx-auto mb-3 d-inline-flex align-items-center justify-content-center">
+                  <svg viewBox="0 0 100 100" width="64" height="64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <style>
+                      @keyframes cloudBounce {
+                        0%, 100% { transform: translateY(0); }
+                        50% { transform: translateY(-4px); }
+                      }
+                      @keyframes arrowPulse {
+                        0%, 100% { transform: translateY(0); }
+                        50% { transform: translateY(-4px); }
+                      }
+                      .cloud-group { animation: cloudBounce 3.5s ease-in-out infinite; transform-origin: 50px 50px; }
+                      .arrow-up { animation: arrowPulse 2s ease-in-out infinite; transform-origin: 50px 50px; }
+                    </style>
+                    <g class="cloud-group">
+                      <path d="M28 65 C22 65 18 60 18 53 C18 47 22 42 27 41 C29 33 36 27 45 27 C53 27 60 32 63 39 C68 37 74 40 76 45 C80 47 82 52 82 57 C82 63 77 65 71 65 Z" fill="none" stroke="#176b4d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                    </g>
+                    <g class="arrow-up">
+                      <path d="M50 72 V43 M50 43 L40 53 M50 43 L60 53" stroke="#2f956d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                    </g>
+                  </svg>
+                </div>
+                <h2 class="h4 fw-bold">{% ui "Upload leaf image for AI analysis" %}</h2>
+                <p class="text-secondary mb-3">{% ui "JPG, PNG or WEBP" %} · {% ui "Maximum upload" %}: {{ platform_settings.max_upload_mb|default:'10' }} MB · {% ui "AI Engine Enabled" %}</p>
+                <label class="btn btn-vedanta px-4 py-2" for="leafImage">
+                  <i class="bi bi-folder-plus me-1"></i> {% ui "Choose leaf image" %}
+                </label>
+                <input class="visually-hidden"
+                       id="leafImage"
+                       name="leaf_image"
+                       type="file"
+                       accept="image/jpeg,image/png,image/webp"
+                       data-camera-enhanced>
+              </div>
+            </div>
+            
+        <div id="scanProgress" class="scan-loader d-none" role="region" aria-labelledby="scanLoaderTitle" aria-describedby="scanLoaderMessage" tabindex="-1">
+          <div class="scan-loader-panel">
+            <h2 id="scanLoaderTitle">{% ui "Detecting leaf condition..." %}</h2>
+            <div class="scan-loader-stage">
+              <canvas id="scanLoaderCanvas" aria-hidden="true"></canvas>
+              <div id="scanLoaderPercent" class="scan-loader-percent" role="progressbar" aria-label="{% ui 'Scan progress' %}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">0%</div>
+            </div>
+            <p id="scanLoaderMessage" class="scan-loader-message" role="status" aria-live="polite">{% ui "Starting scan..." %}</p>
+            <p class="scan-loader-note">{% ui "Progress is estimated. Results appear when analysis is complete." %}</p>
+          </div>
+        </div>
+            <div class="upload-preview d-none mt-3 position-relative rounded-4 overflow-hidden border shadow-sm" id="uploadPreviewPanel">
+              <div class="position-relative overflow-hidden" style="max-height:420px;">
+                <!-- Uploaded Leaf Image -->
+                <img id="imagePreview" class="w-100 rounded-4" style="max-height:420px; object-fit:contain;" alt="Selected leaf preview">
+              </div>
+
+              <div class="upload-preview-meta d-flex align-items-center justify-content-between p-3 bg-light border-top">
+                <span class="text-success fw-semibold">
+                  <i class="bi bi-check-circle-fill me-1"></i>
+                  <strong id="selectedFileName">{% ui "Image selected" %}</strong>
+                </span>
+                <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-sm btn-outline-success d-none" type="button" id="retakePhoto">{% ui "Retake photo" %}</button>
+                <button class="btn btn-sm btn-outline-danger" type="button" id="removePhoto">
+                  <i class="bi bi-x-lg me-1"></i> {% ui "Remove" %}
+                </button>
+                </div>
+              </div>
+              <div id="photoQuality" class="px-3 pb-3 bg-light small" aria-live="polite"></div>
+            </div>
+
+            <div class="small mt-2" id="uploadError" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-4">
+        <div class="card border-0 shadow-sm" id="camera">
+          <div class="card-body">
+            <h2 class="h5 fw-bold mb-3"><i class="bi bi-camera me-1"></i> {% ui "Live Camera Capture" %}</h2>
+            <div id="cameraPlaceholder" class="video-placeholder mb-3 bg-light rounded-3 p-4 text-center text-muted">
+              <i class="bi bi-camera-video fs-1 d-block mb-1"></i>
+              <span class="small">{% ui "Frame a leaf, capture it, and review before scanning." %}</span>
+            </div>
+            <dialog id="liveCameraPanel" class="leaf-camera-screen d-none" data-state="idle" aria-labelledby="cameraHeading" aria-describedby="cameraInstructions">
+              <header class="leaf-camera-header">
+                <div class="leaf-camera-brand">
+                  <span class="leaf-camera-brand-icon"><img width="34" src="/static/icons/plant_logo.svg?v=leaf-detect-v3" alt=""></span>
+                  <div><span class="leaf-camera-eyebrow">VEDANTA AI VISION</span><h2 id="cameraHeading">{% ui "Capture your leaf" %}</h2></div>
+                </div>
+                <button id="closeCamera" class="leaf-camera-close" type="button" aria-label="{% ui "Close camera" %}"><i class="bi bi-x-lg" aria-hidden="true"></i><span>{% ui "Close" %}</span></button>
+              </header>
+              <div class="leaf-camera-workspace">
+                <div class="leaf-camera-frame">
+                  <video id="leafCameraVideo" autoplay muted playsinline aria-label="Live leaf camera preview"></video>
+                  <div class="leaf-camera-topline">
+                    <span class="leaf-camera-connection"><span class="leaf-camera-dot" aria-hidden="true"></span><span id="cameraConnectionLabel">{% ui "Connecting camera" %}</span></span>
+                    <span class="leaf-camera-frame-tip"><img width="34" src="/static/icons/plant_logo.svg?v=leaf-detect-v3" alt=""> {% ui "One leaf at a time" %}</span>
+                  </div>
+                  <div class="leaf-camera-guide" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+                  <div class="leaf-camera-waiting" aria-hidden="true"><span class="spinner-border" aria-hidden="true"></span><span>{% ui "Opening your camera" %}</span><small>{% ui "Allow camera access when your browser asks." %}</small></div>
+                  <p id="cameraInstructions" class="leaf-camera-instructions"><i class="bi bi-bounding-box" aria-hidden="true"></i> {% ui "Center the leaf and keep its edges visible" %}</p>
+                </div>
+                <div class="leaf-camera-photo-tips" aria-label="Tips for a clear photo">
+                  <span><i class="bi bi-brightness-high" aria-hidden="true"></i> {% ui "Use even light" %}</span>
+                  <span><i class="bi bi-arrows-fullscreen" aria-hidden="true"></i> {% ui "Fill the guide" %}</span>
+                  <span><i class="bi bi-hand-index" aria-hidden="true"></i> {% ui "Hold steady" %}</span>
+                </div>
+              </div>
+              <footer class="leaf-camera-controls">
+                <p id="cameraLiveStatus" class="leaf-camera-live-status" role="status" aria-live="polite"></p>
+                <div class="leaf-camera-actions">
+                  <button id="capturePhoto" class="leaf-camera-capture" type="button" aria-label="Capture photo and review before scanning" disabled><span class="leaf-camera-shutter"><i class="bi bi-camera-fill" aria-hidden="true"></i></span><span>{% ui "Capture and review" %}</span></button>
+                  <span class="leaf-camera-action-divider" aria-hidden="true">{% ui "or" %}</span>
+                  <button id="captureAndScan" class="btn btn-vedanta leaf-camera-scan" type="button" disabled><i class="bi bi-stars" aria-hidden="true"></i> {% ui "Capture & scan" %}<span>{% ui "Analyze this leaf right away" %}</span></button>
+                </div>
+                <p class="leaf-camera-privacy"><i class="bi bi-shield-check" aria-hidden="true"></i> {% ui "Your photo is sent for analysis only when you scan." %}</p>
+              </footer>
+            </dialog>
+            <div id="cameraStatus" class="small mb-2" role="status" aria-live="polite"></div>
+            <button id="openCamera" class="btn btn-outline-success w-100" type="button">
+              <i class="bi bi-camera me-1"></i> {% ui "Open camera" %}
+            </button>
+            <input id="nativeCameraInput" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden>
+            <button id="nativeCameraFallback" class="btn btn-outline-success w-100 mt-2 d-none" type="button">{% ui "Take photo using device camera" %}</button>
+            <noscript><p class="small mt-2">{% ui "Enable JavaScript for live capture, or use Choose leaf image to upload a photo." %}</p></noscript>
+          </div>
+        </div>
+
+        <button class="btn btn-vedanta btn-lg w-100 py-3 fw-bold shadow-sm" type="submit" id="btnAnalyze">
+          <i class="bi bi-stars me-1"></i> {% ui "Analyze Image with AI Model" %}
+        </button>
+
+      </div>
+    </div>
+  </form>
+
+  <section id="privateScanResult" class="d-none" tabindex="-1" aria-live="polite"></section>
+  <script src="{% static 'js/scan-loader.js' %}?v=6"></script>
+  <script src="{% static 'js/leaf-camera.js' %}?v=private-platform-12"></script>
+{% endblock %}

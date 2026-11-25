@@ -1,0 +1,51 @@
+{% load ui_language %}
+{% load static %}
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-main">
+      <div class="footer-brand-column">
+        <a class="footer-brand" href="/" aria-label="Vedanta.ai home">
+          <img src="{% static 'icons/plant_logo.svg' %}?v=6" alt="" width="44" height="44">
+          <span>
+            <strong>Vedanta.ai</strong>
+            <small>{% ui "AI Plant Disease Detection" %}</small>
+          </span>
+        </a>
+        <p>{% ui "AI-assisted plant disease detection with understandable results, responsible treatment guidance, and practical prevention resources." %}</p>
+        <a class="btn btn-vedanta footer-scan-button" href="{% if is_admin %}/admin/dashboard/{% elif user_authenticated %}/user/detect/{% else %}/register/{% endif %}">
+          <i class="bi bi-stars"></i> {% if is_admin %}{% ui "Dashboard" %}{% else %}{% ui "Start a plant scan" %}{% endif %}
+        </a>
+      </div>
+      <div class="footer-directory">
+        <nav class="footer-links" aria-label="Product links">
+          <h2>{% ui "Product" %}</h2>
+          <a href="/features/">{% ui "Features" %}</a>
+          <a href="/how-it-works/">{% ui "How it works" %}</a>
+        </nav>
+
+        <nav class="footer-links" aria-label="Support links">
+          <h2>{% ui "Support" %}</h2>
+          <a href="/faq/">{% ui "Frequently asked questions" %}</a>
+          <a href="/contact/">{% ui "Contact support" %}</a>
+          {% if user_authenticated %}
+          <a href="{% if is_admin %}/admin/dashboard/{% else %}/user/dashboard/{% endif %}">{% ui "Dashboard" %}</a>
+          <a href="{% if is_admin %}/admin/profile/{% else %}/user/profile/{% endif %}">{% ui "Profile" %}</a>
+          {% else %}
+          <a href="/login/">{% ui "User login" %}</a>
+          <a href="/register/">{% ui "Create account" %}</a>
+          {% endif %}
+        </nav>
+      </div>
+    </div>
+
+    <div class="footer-notice">
+      <i class="bi bi-info-circle" aria-hidden="true"></i>
+      <p>{% ui "Vedanta.ai provides AI-assisted guidance. Confirm important diagnoses and treatment decisions with a qualified local agricultural professional and always follow product labels." %}</p>
+    </div>
+
+    <div class="footer-bottom">
+      <span>&copy; {% now "Y" %} Vedanta.ai. All rights reserved.</span>
+      <span>{% ui "Built to support healthier plants and informed growers." %}</span>
+    </div>
+  </div>
+</footer>

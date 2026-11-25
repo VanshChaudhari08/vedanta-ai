@@ -1,0 +1,107 @@
+{% extends 'base/user_base.html' %}
+{% load i18n ui_language %}
+{% block title %}{% ui "Settings" %}{% endblock %}
+{% block content %}
+  {% include 'components/page_header.html' with eyebrow='Preferences' title='Settings' subtitle='Control privacy and account security.' %}
+  <div class="row g-4">
+    <div class="col-xl-7">
+      <section class="card mb-4" id="language-region">
+        <div class="card-body p-4">
+          <h2 class="h5 mb-1">{% ui "Language & Region" %}</h2>
+          <p class="text-secondary mb-4">{% ui "Choose the language used for website menus, buttons and messages." %}</p>
+          <form method="post" action="{% url 'set_language' %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="/user/settings/#language-region">
+            {% get_current_language as current_language %}
+            {% get_available_languages as available_languages %}
+            <label class="form-label fw-semibold" for="websiteLanguage">{% ui "Website Language" %}</label>
+            <select id="websiteLanguage" name="language" class="form-select mb-3" aria-describedby="languageHelp">
+              {% for code,label in available_languages %}<option value="{{ code }}" lang="{{ code }}"{% if code == current_language %} selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+            <p class="small text-secondary" id="languageHelp">{% ui "Your language preference also applies to report labels. Original video titles and scientific names are preserved." %}</p>
+            <button class="btn btn-vedanta" type="submit">{% ui "Save language" %}</button>
+          </form>
+          <a class="d-inline-block small mt-3" href="/user/profile/">{% ui "Change growing region in your profile" %}</a>
+        </div>
+      </section>
+      <section class="card">
+        <div class="card-body p-4">
+          <h2 class="h5 mb-1">{% ui "Privacy" %}</h2>
+          <p class="text-secondary mb-4">{% ui "Choose how Vedanta.ai handles your leaf images." %}</p>
+          <form method="post" action="{% url 'user_settings' %}">
+          {% csrf_token %}<input type="hidden" name="action" value="privacy">
+          <div class="form-check form-switch settings-switch">
+            <input class="form-check-input" type="checkbox" role="switch" id="retainImages" name="retain_images" {% if retain_images %}checked{% endif %}>
+            <label class="form-check-label" for="retainImages">
+              <strong>{% ui "Save scans in history" %}</strong>
+              <span>{% ui "Save leaf images, detection results, treatments and reports for later review." %}</span>
+            </label>
+          </div>
+          <p class="small text-secondary mt-2">{% ui "When disabled, nothing from new scans is saved. Results are shown only on the current page. Existing saved scans are unchanged." %}</p>
+          <button class="btn btn-vedanta mt-2" type="submit">{% ui "Save privacy preference" %}</button>
+          </form>
+          <div class="border-top mt-4 pt-4">
+            <h3 class="h6 text-danger">{% ui "Delete your information" %}</h3>
+            <p class="small text-secondary">{% ui "Delete your scan history, reports, treatments, feedback and saved profile name. Your account and login email will remain." %}</p>
+            <button class="btn btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#deleteInformation">{% ui "Delete my information" %}</button>
+          </div>        </div>
+      </section>
+    </div>
+    <div class="col-xl-5">
+      <section class="card mb-4" id="change-password">
+        <div class="card-body p-4">
+          <h2 class="h5">{% ui "Change password" %}</h2>
+          {% for message in messages %}<div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %}" role="status">{{ message }}</div>{% endfor %}
+          {% if password_auth_error %}<div class="alert alert-warning" role="alert">{% ui "Sign in again to change your account password." %} <a href="/login/?next=/user/settings/">{% ui "Sign in" %}</a></div>{% endif %}
+          <form method="post" action="{% url 'user_settings' %}#change-password">
+            {% csrf_token %}
+            {% if password_form.errors %}<div class="alert alert-danger" role="alert">{% ui "Please correct the password errors below." %}{{ password_form.non_field_errors }}</div>{% endif %}
+            <div class="mb-3">
+              <label class="form-label fw-semibold" for="oldPassword">{% ui "Current password" %}</label>
+              <input class="form-control" type="password" id="oldPassword" name="old_password" autocomplete="current-password" required {% if password_form.old_password.errors %}aria-invalid="true" aria-describedby="oldPasswordErrors"{% endif %}>
+              <div class="text-danger small" id="oldPasswordErrors">{{ password_form.old_password.errors }}</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold" for="settingsPassword">{% ui "New password" %}</label>
+              <input class="form-control" type="password" id="settingsPassword" name="new_password1" autocomplete="new-password" minlength="8" required {% if password_form.new_password1.errors %}aria-invalid="true" aria-describedby="settingsPasswordErrors"{% endif %}>
+              <p class="small text-secondary mt-2">{% ui "Password must contain at least 8 characters, one uppercase letter, and one special character." %}</p>
+              <div class="text-danger small" id="settingsPasswordErrors">{{ password_form.new_password1.errors }}</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold" for="settingsConfirm">{% ui "Confirm new password" %}</label>
+              <input class="form-control" type="password" id="settingsConfirm" name="new_password2" autocomplete="new-password" minlength="8" required {% if password_form.new_password2.errors %}aria-invalid="true" aria-describedby="settingsConfirmErrors"{% endif %}>
+              <div class="text-danger small" id="settingsConfirmErrors">{{ password_form.new_password2.errors }}</div>
+            </div>
+            <button class="btn btn-vedanta" type="submit">{% ui "Update password" %}</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="card border-danger">
+        <div class="card-body p-4">
+          <h2 class="h5 text-danger">{% ui "Delete account" %}</h2>
+          <p class="text-secondary">{% ui "Permanently delete your account, scan history, reports, treatments and feedback." %}</p>
+          <button class="btn btn-danger" type="button" data-bs-toggle="modal" data-bs-target="#deleteAccount">{% ui "Delete account" %}</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="modal fade" id="deleteInformation" tabindex="-1" aria-labelledby="deleteInformationLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+      <div class="modal-header"><h2 class="modal-title h5" id="deleteInformationLabel">{% ui "Are you sure?" %}</h2><button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="{% ui "Close" %}"></button></div>
+      <div class="modal-body"><p>{% ui "Your scan history, reports, treatments, feedback and saved profile name will be deleted. Your account and login email will remain." %}</p><div class="alert alert-danger mb-0">{% ui "You will be signed out immediately. This action cannot be undone." %}</div></div>
+      <div class="modal-footer"><button class="btn btn-light" type="button" data-bs-dismiss="modal">{% ui "Cancel" %}</button><form method="post" action="/user/delete-information/" data-delete-information-form>{% csrf_token %}<button class="btn btn-danger" type="submit">{% ui "Yes, delete my information" %}</button></form></div>
+    </div></div>
+  </div>
+
+  <div class="modal fade" id="deleteAccount" tabindex="-1" aria-labelledby="deleteAccountLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+      <div class="modal-header"><h2 class="modal-title h5" id="deleteAccountLabel">{% ui "Delete your account?" %}</h2><button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="{% ui "Close" %}"></button></div>
+      <div class="modal-body"><p>{% ui "Your account, scan history, reports, treatments and feedback will be permanently deleted." %}</p><div class="alert alert-danger mb-0">{% ui "You will be signed out immediately. This action cannot be undone." %}</div></div>
+      <div class="modal-footer"><button class="btn btn-light" type="button" data-bs-dismiss="modal">{% ui "Cancel" %}</button><form method="post" action="/user/delete-account/" data-delete-account-form>{% csrf_token %}<button class="btn btn-danger" type="submit">{% ui "Yes, delete account" %}</button></form></div>
+    </div></div>
+  </div>
+{% endblock %}
+
+

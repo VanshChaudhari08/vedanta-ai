@@ -1,0 +1,89 @@
+{% load ui_language %}
+{% load static %}
+<header class="app-header d-flex align-items-center px-3 px-md-4">
+  <button class="btn btn-light d-lg-none me-2"
+          type="button"
+          data-bs-toggle="offcanvas"
+          data-bs-target="#mobileSidebar"
+          aria-controls="mobileSidebar"
+          aria-label="{% ui "Open menu" %}">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
+      <path d="M4 6h16M4 12h16M4 18h16"></path>
+    </svg>
+  </button>
+  <div class="app-header-brand">
+    <div class="fw-bold">Vedanta.ai</div>
+    <small class="text-secondary">{{ portal|ui }}</small>
+  </div>
+  <div class="ms-auto d-flex align-items-center gap-2">
+    {% if request.path != '/' %}
+      <a class="btn btn-light app-home-button"
+         href="/"
+         aria-label="{% ui "Back to home" %}">
+        <i class="bi bi-house d-lg-none" aria-hidden="true"></i>
+        <span>{% ui "Home" %}</span>
+      </a>
+    {% endif %}
+    {% if portal != 'Administration' %}{% include 'components/language_switcher.html' %}{% endif %}
+    <button class="btn btn-light"
+            data-theme-toggle
+            aria-label="{% ui "Toggle color theme" %}"
+            aria-pressed="false">
+      <i class="bi bi-moon-stars">
+      </i>
+    </button>
+
+    <div class="profile-hover">
+      <button class="profile-hover-trigger profile-icon-only"
+              type="button"
+              aria-expanded="false"
+              aria-controls="appProfileCard"
+              aria-label="{% ui "Open profile card" %}">
+        <img class="avatar" src="{% static 'images/avatar.svg' %}" alt="">
+      </button>
+      <div class="profile-hover-card" id="appProfileCard" aria-label="{% ui "Account navigation" %}">
+        <div class="profile-card-head">
+          <img class="avatar" src="{% static 'images/avatar.svg' %}" alt="">
+          <div>
+            <strong>
+              {% if portal == 'Administration' %}{{ request.user.get_full_name|default:request.user.username }}{% else %}{{ user_name }}{% endif %}
+            </strong>
+            <small>{% if portal == 'Administration' %}{{ request.user.email }}{% else %}{{ user_email }}{% endif %}</small>
+          </div>
+        </div>
+        <div class="profile-card-links">
+          {% if portal == 'Administration' %}
+            <a href="/admin/dashboard/">
+              <i class="bi bi-grid">
+              </i>{% ui "Dashboard" %}</a>
+              <a href="/admin/profile/">
+                <i class="bi bi-person">
+                </i>{% ui "Profile" %}</a>
+                <a href="/admin/settings/">
+                  <i class="bi bi-gear">
+                  </i>{% ui "Settings" %}</a>
+                  <a class="text-danger" href="/admin/logout/">
+                    <i class="bi bi-box-arrow-left">
+                    </i>{% ui "Logout" %}</a>
+                  {% else %}
+                    <a href="/user/dashboard/"><i class="bi bi-grid"></i>{% ui "Dashboard" %}</a>
+                    <a href="/user/detect/"><i class="bi bi-camera"></i>{% ui "Detect disease" %}</a>
+                    <a href="/user/history/"><i class="bi bi-clock-history"></i>{% ui "Detection history" %}</a>
+                    <a href="/user/videos/"><i class="bi bi-play-btn"></i>{% ui "Treatment videos" %}</a>
+                    <a href="/user/reports/"><i class="bi bi-file-earmark-text"></i>{% ui "Reports" %}</a>
+                    <a href="/user/feedback/"><i class="bi bi-chat-heart"></i>{% ui "Feedback" %}</a>
+                    <a href="/user/profile/"><i class="bi bi-person"></i>{% ui "Profile" %}</a>
+                    <a href="/user/settings/"><i class="bi bi-gear"></i>{% ui "Settings" %}</a>
+                    <a class="text-danger profile-logout-link" href="/logout/"><i class="bi bi-box-arrow-left"></i>{% ui "Logout" %}</a>
+                  {% endif %}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </header>
+
+
+
+
+
+

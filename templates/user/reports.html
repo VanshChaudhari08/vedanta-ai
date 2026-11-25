@@ -1,0 +1,46 @@
+﻿{% extends 'base/user_base.html' %}
+{% load ui_language %}
+{% block title %}{% ui "Reports" %}{% endblock %}
+{% block content %}
+  {% include 'components/page_header.html' with eyebrow='Documents' title='Reports' subtitle='View, print or download saved detection summaries.' %}
+  <form method="get" class="card mb-4">
+    <div class="card-body row g-3 align-items-end">
+      <div class="col-sm-4"><label class="form-label fw-semibold" for="reportFrom">{% ui "From Date" %}</label><input class="form-control" type="date" id="reportFrom" name="from_date" value="{{ from_date }}"></div>
+      <div class="col-sm-4"><label class="form-label fw-semibold" for="reportTo">{% ui "To Date" %}</label><input class="form-control" type="date" id="reportTo" name="to_date" value="{{ to_date }}"></div>
+      <div class="col-sm-4 d-flex gap-2"><button class="btn btn-vedanta" type="submit">{% ui "Filter" %}</button>{% if from_date or to_date %}<a class="btn btn-light" href="{% url 'user_reports' %}">{% ui "Reset Filters" %}</a>{% endif %}</div>
+      {% if date_error %}<p class="text-danger mb-0" role="alert">{{ date_error|ui }}</p>{% endif %}
+    </div>
+  </form>
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0 responsive-records-table">
+        <thead><tr><th>{% ui "Report name" %}</th><th>{% ui "Created" %}</th><th>{% ui "Status" %}</th><th class="text-end">{% ui "Actions" %}</th></tr></thead>
+        <tbody>
+          {% for item in reports %}
+          <tr>
+            <td data-label="{% ui 'Report name' %}"><i class="bi bi-file-earmark-pdf text-danger me-2" aria-hidden="true"></i><strong>{{ item.code }}</strong><span class="d-block small text-secondary">{{ item.data.disease_name|disease_label }}</span></td>
+            <td data-label="{% ui 'Created' %}">{{ item.report.generated_at|date:"d M Y, H:i" }}</td>
+            <td data-label="{% ui 'Status' %}"><span class="badge {% if item.guidance_pending %}text-bg-warning{% else %}text-bg-success{% endif %}">{% if item.guidance_pending %}{% ui "Guidance pending" %}{% else %}{% ui "Ready" %}{% endif %}</span></td>
+            <td class="text-end" data-label="{% ui 'Actions' %}">
+              <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                <a class="btn btn-sm btn-light" href="{% url 'user_report_detail' item.report.pk %}">{% ui "View" %}</a>
+                <a class="btn btn-sm btn-vedanta" href="{% url 'user_report_download' item.report.pk %}"><i class="bi bi-download me-1" aria-hidden="true"></i>{% ui "Download PDF" %}</a>
+                <a class="btn btn-sm btn-light" href="{% url 'user_report_detail' item.report.pk %}?print=1" target="_blank" rel="noopener" aria-label="{% ui 'Print report' %}"><i class="bi bi-printer" aria-hidden="true"></i></a>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="text-center py-5"><p class="fw-semibold mb-2">{% ui "No reports found." %}</p><p class="text-secondary">{% ui "Reports appear here after you complete a plant scan." %}</p><a class="btn btn-vedanta" href="{% url 'user_detect' %}">{% ui "Scan a plant leaf" %}</a></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if page_obj.has_other_pages %}
+    <div class="card-footer bg-transparent"><nav aria-label="Pagination"><ul class="pagination justify-content-center mb-0">
+      {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">{% ui "Previous" %}</a></li>{% endif %}
+      <li class="page-item active"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+      {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">{% ui "Next" %}</a></li>{% endif %}
+    </ul></nav></div>
+    {% endif %}
+  </div>
+{% endblock %}

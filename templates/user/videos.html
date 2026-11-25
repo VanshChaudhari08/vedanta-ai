@@ -1,0 +1,30 @@
+{% extends 'base/user_base.html' %}
+{% load ui_language %}
+{% load static %}
+{% block title %}{% ui "Treatment Video" %}{% endblock %}
+{% block content %}
+  {% include 'components/page_header.html' with eyebrow='Learn' title='Treatment Video' subtitle='Find YouTube videos for your crop and plant condition.' %}
+  <link rel="stylesheet" href="{% static 'css/youtube.css' %}?v=2">
+  <section data-youtube-section data-default-feed="latest" data-live-search="true" data-min-query-length="{{ video_search_min_length }}" data-debounce-ms="{{ video_search_debounce_ms }}" data-initial-query="{{ video_initial_query }}" aria-label="Treatment video search">
+    <div class="card video-search-card mb-4">
+      <div class="card-body p-3 p-md-4">
+        <form data-youtube-form>
+          <label class="form-label fw-semibold" for="videoSearch">{% ui "Search treatment videos" %}</label>
+          <div class="youtube-search-wrap">
+          <div class="input-group input-group-lg">
+            <span class="input-group-text bg-white"><i class="bi bi-search" aria-hidden="true"></i></span>
+            <input class="form-control" id="videoSearch" name="q" maxlength="160" placeholder="{% ui "Search plant diseases and treatment videos..." %}" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="videoSuggestions" autocomplete="off">
+            <button class="btn btn-outline-secondary" type="button" data-youtube-clear aria-label="{% ui "Clear search" %}" hidden><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+            <button class="btn btn-vedanta" type="submit">{% ui "Search" %}</button>
+          </div>
+          <div id="videoSuggestions" data-youtube-suggestions class="youtube-suggestions" role="listbox" aria-label="Vedanta plant and disease suggestions" hidden></div>
+          </div>
+        </form>
+      </div>
+    </div>
+    <p data-youtube-status role="status" class="text-secondary">{% ui "Loading latest plant disease videos..." %}</p>
+    <button type="button" data-youtube-retry class="btn btn-sm btn-outline-secondary mb-3 d-none">{% ui "Retry videos" %}</button>
+    <div data-youtube-results></div>
+  </section>
+{% endblock %}
+{% block scripts %}{{ video_search_vocabulary|json_script:'videoSearchVocabulary' }}<script src="{% static 'js/treatment-search.js' %}?v=2" defer></script><script src="{% static 'js/youtube.js' %}?v=14" defer></script>{% endblock %}

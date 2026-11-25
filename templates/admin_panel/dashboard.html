@@ -1,0 +1,106 @@
+{% extends 'base/admin_base.html' %}
+{% load ui_language %}
+{% block title %}{% ui "Dashboard" %}{% endblock %}
+{% block content %}
+<div class="admin-page-heading d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <div>
+    <p class="eyebrow mb-1">{% ui "System Administration" %}</p>
+    <h1 class="h2 mb-1">{% ui "System Overview Dashboard" %}</h1>
+    <p class="text-secondary mb-0">{% ui "Live system metrics and user detection activity across Vedanta.ai." %}</p>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <article class="card admin-stat h-100 border-0 shadow-sm">
+      <div class="card-body">
+        <span class="stat-icon bg-soft-success text-success p-2 rounded-3"><i class="bi bi-people fs-4"></i></span>
+        <p class="text-secondary mb-1">{% ui "Registered Users" %}</p>
+        <strong class="fs-2 text-dark">{{ total_users|default:"0" }}</strong>
+        <small class="text-muted d-block mt-1">{% ui "Active farmer accounts in DB" %}</small>
+      </div>
+    </article>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <article class="card admin-stat h-100 border-0 shadow-sm">
+      <div class="card-body">
+        <span class="stat-icon bg-soft-primary text-primary p-2 rounded-3"><i class="bi bi-camera fs-4"></i></span>
+        <p class="text-secondary mb-1">{% ui "Total Plant Scans" %}</p>
+        <strong class="fs-2 text-dark">{{ total_detections|default:"0" }}</strong>
+        <small class="text-success d-block mt-1">{% ui "Recorded in database" %}</small>
+      </div>
+    </article>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <article class="card admin-stat h-100 border-0 shadow-sm">
+      <div class="card-body">
+        <span class="stat-icon bg-soft-warning text-warning p-2 rounded-3"><i class="bi bi-flower1 fs-4"></i></span>
+        <p class="text-secondary mb-1">{% ui "Catalogued Diseases" %}</p>
+        <strong class="fs-2 text-dark">{{ total_diseases|default:"0" }}</strong>
+        <small class="text-muted d-block mt-1">{% ui "AI Classification Classes" %}</small>
+      </div>
+    </article>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <article class="card admin-stat h-100 border-0 shadow-sm">
+      <div class="card-body">
+        <span class="stat-icon bg-soft-info text-info p-2 rounded-3"><i class="bi bi-chat-heart fs-4"></i></span>
+        <p class="text-secondary mb-1">{% ui "User Feedbacks" %}</p>
+        <strong class="fs-2 text-dark">{{ total_feedback|default:"0" }}</strong>
+        <small class="text-muted d-block mt-1">{% ui "Model Accuracy Submissions" %}</small>
+      </div>
+    </article>
+  </div>
+</div>
+
+<h2 class="h4 mb-3 fw-bold">{% ui "Live System Activity" %}</h2>
+<div class="row g-4">
+  <div class="col-md-6">
+    <article class="card h-100 border-0 shadow-sm">
+      <div class="card-body">
+        <h3 class="h6 admin-card-title fw-bold text-dark border-bottom pb-2 mb-3">
+          <i class="bi bi-person-plus text-success me-2"></i> {% ui "Recent User Registrations" %}
+        </h3>
+        {% for user in recent_users %}
+        <div class="activity-row d-flex align-items-center gap-3 py-2 border-bottom">
+          <span
+            class="activity-avatar bg-success text-white rounded-circle d-flex align-items-center justify-content-center fw-bold"
+            style="width:36px; height:36px;">
+            {{ user.first_name|first|default:'U'|upper }}
+          </span>
+          <div class="flex-grow-1">
+            <strong class="d-block text-dark">{{ user.first_name }} {{ user.last_name }}</strong>
+            <small class="text-muted">{{ user.email }} &middot; {{ user.date_joined|date:'d M Y, H:i' }}</small>
+          </div>
+        </div>
+        {% empty %}
+        <p class="text-secondary small mb-0">{% ui "No registered users in database yet." %}</p>
+        {% endfor %}
+      </div>
+    </article>
+  </div>
+
+  <div class="col-md-6">
+    <article class="card h-100 border-0 shadow-sm">
+      <div class="card-body">
+        <h3 class="h6 admin-card-title fw-bold text-dark border-bottom pb-2 mb-3">
+          <i class="bi bi-camera text-primary me-2"></i> {% ui "Recent Plant Leaf Scans" %}
+        </h3>
+        {% for session in recent_detections %}
+        <div class="activity-row d-flex align-items-center gap-3 py-2 border-bottom">
+          <img src="{{ session.image_path|default:'/static/images/leaf-placeholder.svg' }}" class="rounded-2 border"
+            style="width:38px; height:38px; object-fit:cover;" alt="Leaf scan thumbnail">
+          <div class="flex-grow-1">
+            {% if session.result %}<a class="d-block text-dark text-decoration-none" href="{% url 'admin_scan_detail' session.id %}"><strong>{% firstof session.result.analysis_json.disease_name session.result.disease.disease_name "Plant Scan" %}</strong></a>{% else %}<strong class="d-block text-dark">{% ui "Result unavailable" %}</strong>{% endif %}
+            <small class="text-muted">User: {{ session.user.email|default:"Guest" }} &middot; {{ session.created_at|date:'d M, H:i' }}</small>
+          </div>
+          <span class="badge bg-success">{% if session.result and session.result.confidence_score != None %}{{ session.result.confidence_score }}%{% else %}Unavailable{% endif %}</span>
+        </div>
+        {% empty %}
+        <p class="text-secondary small mb-0">{% ui "No scan sessions recorded in database yet." %}</p>
+        {% endfor %}
+      </div>
+    </article>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends 'base/admin_base.html' %}
+{% block title %}Plant management{% endblock %}
+{% block content %}
+  {% include 'components/page_header.html' with eyebrow='Content library' title='Supported plants' subtitle='Manage the crops and plants available to disease detection.' action_url='#plantForm' action_label='Add plant' %}
+  <div class="admin-toolbar card mb-4">
+    <div class="card-body d-flex flex-wrap gap-2">
+      <div class="input-group flex-grow-1">
+        <span class="input-group-text">
+          <i class="bi bi-search">
+          </i>
+        </span>
+        <input class="form-control" placeholder="Search plants…">
+      </div>
+      <select class="form-select w-auto">
+        <option>All categories</option>
+        <option>Vegetables</option>
+        <option>Fruits</option>
+      </select>
+    </div>
+  </div>
+  <div class="row g-3 mb-4">
+    {% for n in '1234'|make_list %}
+      <div class="col-sm-6 col-xl-3">
+        <article class="card h-100">
+          <div class="card-body">
+            <div class="icon-tile mb-3">
+              <i class="bi bi-flower1">
+              </i>
+            </div>
+            <span class="badge text-bg-success mb-2">Active</span>
+            <h2 class="h5">{% cycle 'Tomato' 'Potato' 'Apple' 'Grape' %}</h2>
+            <p class="small text-secondary fst-italic">
+              {% cycle 'Solanum lycopersicum' 'Solanum tuberosum' 'Malus domestica' 'Vitis vinifera' %}
+            </p>
+            <div class="d-flex gap-2">
+              <button class="btn btn-sm btn-light">Edit</button>
+              <button class="btn btn-sm btn-outline-danger">Delete</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    {% endfor %}
+  </div>
+  <form class="card" id="plantForm">
+    <div class="card-body p-4">
+      <h2 class="h5">Plant details</h2>
+      <div class="row">
+        <div class="col-md-6">
+          {% include 'components/form_field.html' with id='plantName' label='Plant name' required=True %}
+        </div>
+        <div class="col-md-6">{% include 'components/form_field.html' with id='scientificName' label='Scientific name' %}</div>
+      </div>
+      {% include 'components/form_field.html' with id='plantCategory' label='Category' field_type='select' %}
+      <button class="btn btn-vedanta">Save plant</button>
+    </div>
+  </form>
+{% endblock %}

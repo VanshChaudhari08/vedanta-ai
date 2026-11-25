@@ -1,0 +1,69 @@
+{% extends 'base/public_base.html' %}
+{% load ui_language %}
+{% block page_metadata %}<meta name="description" content="{% ui 'Explore Vedanta.ai features: AI-assisted leaf disease detection, care guidance, scan history, PDF reports, treatment videos and image privacy controls.' %}">{% endblock %}
+{% block title %}Features · Vedanta.ai{% endblock %}
+{% block content %}
+  <section class="section-space">
+    <div class="container">
+      {% include 'components/page_header.html' with eyebrow='Platform features' title='Everything needed for healthier plants' subtitle='From a leaf photo to practical treatment guidance, Vedanta.ai keeps every step simple and connected.' %}
+
+      <div class="row g-4 mt-2">
+        <div class="col-md-6 col-xl-4" id="detection">
+          <article class="card feature-card h-100">
+            <span class="icon-tile mb-4"><i class="bi bi-camera"></i></span>
+            <h2 class="h5">{% ui "AI disease detection" %}</h2>
+            <p class="text-secondary mb-0">{% ui "Upload or capture a leaf image to identify likely plant diseases with confidence information." %}</p>
+          </article>
+        </div>
+        <div class="col-md-6 col-xl-4" id="guidance">
+          <article class="card feature-card h-100">
+            <span class="icon-tile mb-4"><i class="bi bi-clipboard2-pulse"></i></span>
+            <h2 class="h5">{% ui "Treatment guidance" %}</h2>
+            <p class="text-secondary mb-0">{% ui "Review symptoms, prevention measures, and practical treatment steps for detected conditions." %}</p>
+          </article>
+        </div>
+        <div class="col-md-6 col-xl-4" id="history">
+          <article class="card feature-card h-100">
+            <span class="icon-tile mb-4"><i class="bi bi-clock-history"></i></span>
+            <h2 class="h5">{% ui "Detection history" %}</h2>
+            <p class="text-secondary mb-0">{% ui "Keep previous scans organized so plant-health results can be reviewed whenever needed." %}</p>
+          </article>
+        </div>
+        <div class="col-md-6 col-xl-4" id="reports">
+          <article class="card feature-card h-100">
+            <span class="icon-tile mb-4"><i class="bi bi-file-earmark-pdf"></i></span>
+            <h2 class="h5">{% ui "Plant-health reports" %}</h2>
+            <p class="text-secondary mb-0">{% ui "Create branded PDF reports containing detection details and recommended next steps." %}</p>
+          </article>
+        </div>
+        <div class="col-md-6 col-xl-4" id="videos">
+          <article class="card feature-card h-100">
+            <span class="icon-tile mb-4"><i class="bi bi-play-btn"></i></span>
+            <h2 class="h5">{% ui "Treatment videos" %}</h2>
+            <p class="text-secondary mb-0">{% ui "Find useful videos for plant care, disease prevention, and treatment techniques." %}</p>
+          </article>
+        </div>
+        <div class="col-md-6 col-xl-4" id="privacy">
+          <article class="card feature-card h-100">
+            <span class="icon-tile mb-4"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
+            <h2 class="h5">{% ui "Privacy and image retention" %}</h2>
+            <p class="text-secondary mb-0">{% ui "Choose whether future scans retain images and delete saved scan information from your account settings." %}</p>
+          </article>
+        </div>
+      </div>
+
+      <div class="card bg-soft border-0 mt-5">
+        <div class="card-body p-4 p-lg-5 row align-items-center g-4">
+          <div class="col-lg-8">
+            <h2 class="h3">{% ui "Plant care from detection to action" %}</h2>
+            <p class="text-secondary mb-0">{% ui "Use Vedanta.ai on desktop or mobile to detect problems, understand results, and keep useful records together." %}</p>
+          </div>
+          <div class="col-lg-4 text-lg-end">
+            <a class="btn btn-vedanta" href="{% if is_admin %}/admin/dashboard/{% elif user_authenticated %}/user/detect/{% else %}/register/{% endif %}">{% if is_admin %}{% ui "Dashboard" %}{% else %}{% ui "Start detecting" %}{% endif %}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+

@@ -1,0 +1,57 @@
+{% extends 'base/public_base.html' %}
+{% load ui_language %}
+{% block public_navigation %}{% endblock %}
+{% block public_footer %}{% endblock %}
+{% block title %}{% ui "Administrator login" %} ? Vedanta.ai{% endblock %}
+{% block content %}
+  <section class="section-space admin-login-page">
+    <div class="container">
+      <div class="card mx-auto admin-login-card" style="max-width:480px">
+        <div class="card-body p-4 p-md-5">
+          {% include 'components/auth_brand.html' %}
+          <div class="admin-login-mark mb-4">
+            <i class="bi bi-shield-lock">
+            </i>
+          </div>
+          <span class="badge text-bg-dark mb-3">{% ui "Restricted access" %}</span>
+          <h1 class="h2">{% ui "Administrator sign in" %}</h1>
+          <p class="text-secondary">{% ui "Use your authorized Vedanta.ai administrator account." %}</p>
+          {% if login_error %}
+            <div class="alert alert-danger" role="alert">
+              <i class="bi bi-exclamation-circle me-2">
+              </i>
+              {{ login_error|ui }}
+            </div>
+          {% endif %}
+          <form method="post" class="needs-validation" novalidate>
+            {% csrf_token %}
+            <label class="form-label fw-semibold" for="adminEmail">{% ui "Admin email" %}</label>
+            <input class="form-control mb-3"
+                   id="adminEmail"
+                   name="email"
+                   type="email"
+                   autocomplete="username"
+                   required>
+            <label class="form-label fw-semibold" for="adminPassword">{% ui "Password" %}</label>
+            <input class="form-control mb-3"
+                   id="adminPassword"
+                   name="password"
+                   type="password"
+                   autocomplete="current-password"
+                   required>
+            <button class="btn btn-dark w-100" type="submit">
+              {% ui "Secure sign in" %} <i class="bi bi-arrow-right">
+            </i>
+          </button>
+        </form>
+      </div>
+    </div>
+    <div class="text-center mt-3">
+      <a href="/" class="text-secondary text-decoration-none">
+        <i class="bi bi-arrow-left">
+        </i> {% ui "Return to Vedanta.ai" %}</a>
+      </div>
+    </div>
+  </section>
+  </section>
+{% endblock %}

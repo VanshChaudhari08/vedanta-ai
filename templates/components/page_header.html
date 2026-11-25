@@ -1,0 +1,17 @@
+{% load ui_language %}
+<div class="d-flex flex-wrap gap-3 justify-content-between align-items-end mb-4">
+  <div>
+    <p class="eyebrow mb-1">{{ eyebrow|default:'Vedanta.ai'|ui }}</p>
+    <h1 class="h2 mb-1">{% if personal_title %}{{ title }}{% else %}{{ title|ui }}{% endif %}</h1>
+    {% if subtitle %}
+      <p class="text-secondary mb-0">{{ subtitle|ui }}</p>
+    {% endif %}
+  </div>
+  {% if action_url %}
+    <a href="{{ action_url }}" class="btn btn-vedanta">
+      <i class="bi bi-plus-lg">
+      </i>
+      {{ action_label|ui }}
+    </a>
+  {% endif %}
+</div>

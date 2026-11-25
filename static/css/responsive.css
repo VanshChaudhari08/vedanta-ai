@@ -1,0 +1,248 @@
+/* Shared responsive rules for public, user and administration layouts. */
+@media (hover: hover) and (pointer: fine) {
+    .app-header .profile-hover:hover .profile-hover-card {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translateY(0);
+    }
+}
+.app-main,
+.page-wrap,
+.row > *,
+.card,
+.card-body,
+.app-header-brand,
+.profile-card-head > div {
+    min-width: 0;
+}
+
+main p, main h1, main h2, main h3,
+.profile-card-head strong, .profile-card-head small,
+.profile-dropdown-head strong, .profile-dropdown-head small {
+    overflow-wrap: anywhere;
+}
+
+main img { max-width: 100%; }
+main video, main iframe { max-width: 100%; }
+.table-responsive { max-width: 100%; overscroll-behavior-x: contain; }
+.table-responsive th { white-space: nowrap; }
+.table-responsive td { overflow-wrap: anywhere; }
+.table .badge {
+    overflow-wrap: normal;
+    word-break: normal;
+    white-space: normal;
+    min-inline-size: min-content;
+    line-height: 1.4;
+}
+
+.card-header.d-flex, .page-wrap > .d-flex { flex-wrap: wrap; gap: .75rem; }
+.mobile-account-actions { margin-left: auto; }
+.public-mobile-controls { margin-left: auto; gap: .25rem; flex-shrink: 0; }
+.public-mobile-controls .nav-icon-btn { min-width: 44px; min-height: 44px; }
+.public-nav .navbar-toggler { margin-left: .5rem; min-height: 44px; min-width: 44px; }
+.public-nav [data-bs-target="#publicMobileNav"] {
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.public-nav [data-bs-target="#publicMobileNav"] svg { display: block; flex-shrink: 0; }
+.public-mobile-nav .offcanvas-body { gap: .75rem; }
+.app-header [data-bs-target="#mobileSidebar"] {
+    --bs-btn-color: var(--ink);
+    --bs-btn-hover-color: var(--ink);
+    --bs-btn-active-color: var(--ink);
+    color: var(--ink);
+    background: var(--surface);
+    border-color: var(--border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.app-header [data-bs-target="#mobileSidebar"] svg { flex-shrink: 0; }
+.app-mobile-nav {
+    --bs-offcanvas-width: min(88vw, 380px);
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--border);
+}
+.app-mobile-nav .offcanvas-header { padding: 1.25rem; border-bottom: 1px solid var(--border); }
+.app-mobile-nav .offcanvas-body { padding: 1rem 1.25rem 1.5rem; }
+.app-mobile-nav .admin-menu { min-height: 0; }
+.app-mobile-nav .nav-link {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .8rem .85rem;
+    border-radius: 11px;
+    color: var(--ink);
+    font-weight: 600;
+}
+.app-mobile-nav .nav-link:hover, .app-mobile-nav .nav-link.active { background: var(--vedanta-soft); color: var(--ink); }
+.app-mobile-nav .nav-link.logout-link { color: var(--bs-danger-text-emphasis, #b02a37); }
+.app-mobile-nav hr { border-color: var(--border) !important; opacity: 1; }
+.offcanvas-backdrop { --bs-backdrop-opacity: .35; }
+.public-mobile-nav .mobile-nav-links { flex-shrink: 0; }
+.public-mobile-nav [data-theme-toggle] { flex-shrink: 0; }
+.profile-hover-trigger { cursor: pointer; }
+.profile-card-head small { white-space: normal; }
+.profile-dropdown-head > span { min-width: 0; }
+.brand-lockup small { display: block; }
+.footer-bottom span:last-child { display: block; }
+.app-home-button span { display: inline !important; }
+.admin-responsive-table td:before { text-transform: none !important; }
+
+@media (max-width: 1199.98px) {
+    .public-nav .container { flex-wrap: wrap; gap: .5rem 0; }
+    .public-nav .brand-lockup { min-width: 0; }
+    .mobile-account-actions .btn { white-space: nowrap; }
+}
+
+@media (max-width: 991.98px) {
+    .app-main, .admin-body .app-main { width: 100%; margin-left: 0; }
+    .app-header { gap: .25rem; }
+    .app-header > .ms-auto { flex-shrink: 0; }
+    .app-header-brand { line-height: 1.2; }
+    .app-header-brand small { font-size: .7rem; }
+    .app-header .btn { min-height: 42px; }
+    .app-header .profile-hover-card {
+        max-height: calc(100dvh - 80px);
+        overflow-y: auto;
+    }
+    .offcanvas { max-width: min(90vw, 400px); }
+    .offcanvas-body { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+    .app-sidebar .nav-link, .offcanvas .nav-link { min-height: 44px; }
+    .page-wrap { padding: clamp(.75rem, 3vw, 1.25rem); }
+    .btn { white-space: normal; }
+}
+
+@media (max-width: 767.98px) {
+    .container > .row { --bs-gutter-x: 1.5rem; }
+    .form-control, .form-select { font-size: 16px; min-width: 0; min-height: 44px; max-width: 100%; }
+    .input-group { min-width: 0; }
+    .input-group > .form-control { min-width: 0; }
+    .btn:not(.btn-close), .mobile-nav-links a { min-height: 44px; }
+    .table-responsive .btn:not(.btn-close) { min-width: 44px; }
+    .table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .table-responsive table { margin-bottom: 0; }
+    .modal-dialog { margin: .75rem; }
+    .modal-body { overflow-wrap: anywhere; }
+    .modal-footer { gap: .5rem; }
+    .modal-footer > form { max-width: 100%; }
+    .pagination { flex-wrap: wrap; gap: .25rem; }
+    .display-title { font-size: clamp(2rem, 7vw, 3.5rem); }
+    .hero-plant-visual, .hero-logo-panel { max-width: 100%; }
+    .hero-plant-visual img { max-width: 100%; height: auto; }
+    .footer-main, .footer-directory { min-width: 0; }
+    .footer-links a { overflow-wrap: anywhere; }
+    #detectForm .upload-zone { padding: 1.25rem !important; }
+    #detectForm .upload-zone h2 { font-size: 1.2rem; }
+    .upload-preview-meta > span { max-width: 100%; }
+    .upload-preview-meta > .d-flex { width: 100%; }
+    .upload-preview-meta > .d-flex .btn { flex: 1; width: auto; }
+    #resultContent .card-body { padding: 1.25rem !important; }
+    #resultContent .result-summary-meta { flex-direction: column; gap: .5rem; }
+    #resultContent .nav-tabs { margin-bottom: 0; padding-bottom: .35rem; }
+    #resultContent .nav-tabs .nav-link { white-space: nowrap; min-height: 44px; }
+    #resultContent .nav-tabs > .nav-item { flex-shrink: 0; }
+    .leaf-camera-controls .btn { flex: 1 1 160px; }
+}
+
+@media (max-width: 575.98px) {
+    .public-nav .container { padding-inline: .75rem; }
+    .public-nav .navbar-brand { margin-right: 0; }
+    .public-nav .brand-lockup small { display: block; font-size: .65rem; }
+    .public-nav .brand-lockup strong { font-size: 1.05rem; }
+    .public-nav .brand-lockup img { width: 34px; height: 34px; }
+    .public-nav .navbar-toggler { margin-left: auto; }
+    .mobile-account-actions {
+        order: 3;
+        width: 100%;
+        margin-left: 0;
+        padding-top: .5rem;
+        border-top: 1px solid var(--border);
+    }
+    .mobile-account-actions .btn { flex: 1; }
+    .public-mobile-nav .offcanvas-header { padding: 1rem; }
+    .public-mobile-nav .brand-lockup small { font-size: .65rem; }
+    .app-header { padding: .5rem .75rem !important; height: auto; min-height: 64px; flex-wrap: wrap; }
+    .app-header-brand { flex: 1; }
+    .app-header > .ms-auto { order: 3; width: 100%; margin-left: 0 !important; justify-content: flex-end; }
+    .app-header .profile-hover-card { position: absolute !important; top: calc(100% + .25rem) !important; right: .75rem !important; max-height: calc(100dvh - 140px); }
+    .app-home-button span { display: inline !important; }
+    .admin-body .app-header { flex-basis: auto; }
+    .page-wrap h1 { font-size: clamp(1.45rem, 6vw, 2rem); }
+    .page-wrap .card-header { padding: .9rem; }
+    .section-space > .container > .card > .card-body { padding: .75rem; }
+    .section-space form .d-flex.justify-content-between { flex-wrap: wrap; gap: .75rem; }
+    .section-space .card.mx-auto { padding: .75rem !important; }
+    .hero-simple .hero-cta, .hero-simple .btn-ghost { width: 100%; }
+    #scanProgress { margin-bottom: 1rem; }
+    .leaf-camera-screen > .d-flex { padding: .75rem !important; }
+    .leaf-camera-screen h2 { font-size: 1rem; }
+    .leaf-camera-controls { padding-inline: .75rem !important; }
+}
+
+@media (max-width: 359.98px) {
+    .app-header-brand { display: block; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #scanLaserBeam { animation: none !important; }
+}
+
+/* Keep dense administrative tables readable inside their own scroll region. */
+#adminHistoryTable thead {
+    --bs-table-bg: var(--canvas);
+    --bs-table-color: var(--ink);
+    --bs-table-border-color: var(--border);
+}
+#adminHistoryTable :is(th, td) { padding: 1rem; vertical-align: middle; }
+#adminHistoryTable .history-row-actions { min-width: 0; }
+#adminHistoryTable .history-row-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .375rem;
+    min-height: 44px;
+    padding: .5rem .75rem;
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: normal;
+    flex-shrink: 0;
+}
+#adminHistoryTable .badge { white-space: nowrap; overflow-wrap: normal; word-break: normal; }
+@media (max-width: 767.98px) {
+    #adminHistoryTable .history-email { overflow-wrap: anywhere; }
+}
+@media (min-width: 768px) {
+    .page-wrap .table-responsive > .admin-history-table { min-width: 73rem; table-layout: auto; }
+    #adminHistoryTable th:nth-child(1) { min-width: 5rem; }
+    #adminHistoryTable th:nth-child(2) { min-width: 13rem; }
+    #adminHistoryTable th:nth-child(3) { min-width: 15rem; }
+    #adminHistoryTable th:nth-child(4) { min-width: 10rem; }
+    #adminHistoryTable th:nth-child(5) { min-width: 9rem; }
+    #adminHistoryTable th:nth-child(6) { min-width: 9rem; }
+    #adminHistoryTable th:nth-child(7) { min-width: 12rem; }
+    #adminHistoryTable td { overflow-wrap: normal; word-break: normal; }
+    #adminHistoryTable .history-email { white-space: nowrap; }
+    #adminHistoryTable .history-row-actions { flex-wrap: nowrap !important; }
+    .admin-data-card:has(:is(#usersTable, #detectionsTable, #reportsTable, #feedbackTable)) .table-responsive {
+        max-width: 100%;
+        overflow-x: auto !important;
+        overscroll-behavior-x: contain;
+    }
+    .admin-data-card :is(#usersTable, #detectionsTable, #reportsTable, #feedbackTable) {
+        min-width: 56rem !important;
+        table-layout: auto !important;
+    }
+    .admin-data-card :is(#usersTable, #detectionsTable, #reportsTable, #feedbackTable) :is(th, td) {
+        overflow: visible;
+        overflow-wrap: anywhere;
+    }
+    .admin-data-card :is(#usersTable, #detectionsTable, #reportsTable, #feedbackTable) td:has(.btn) {
+        white-space: normal;
+    }
+}

@@ -1,0 +1,15 @@
+﻿/* Scoped to the new video cards; no existing layout selectors. */
+[data-youtube-section] .youtube-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:1rem; }
+[data-youtube-section] .youtube-card { min-width:0; overflow:hidden; }
+[data-youtube-section] .youtube-card img { width:100%; aspect-ratio:16/9; object-fit:cover; }
+[data-youtube-section] .youtube-card h4 { overflow-wrap:anywhere; }
+@media (min-width:768px) { [data-youtube-section] .youtube-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (min-width:1200px) { [data-youtube-section] .youtube-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+
+[data-live-search] .youtube-search-wrap { position:relative; min-width:0; }
+[data-live-search] .youtube-suggestions { position:absolute; inset-inline:0; top:100%; z-index:20; max-height:22rem; overflow-y:auto; border:1px solid var(--bs-border-color,#dee2e6); border-radius:.5rem; background:var(--bs-body-bg,#fff); box-shadow:0 .5rem 1rem rgba(0,0,0,.12); }
+[data-live-search] .youtube-suggestion { display:block; width:100%; min-height:44px; border:0; text-align:start; padding:.7rem 1rem; background:transparent; color:var(--bs-body-color,#212529); overflow-wrap:anywhere; }
+[data-live-search] .youtube-suggestion:hover, [data-live-search] .youtube-suggestion[aria-selected="true"] { background:var(--bs-tertiary-bg,#f8f9fa); }
+[data-live-search] .youtube-suggestion mark { padding:0; color:inherit; background:transparent; font-weight:700; }
+[data-live-search] [hidden] { display:none !important; }
+[data-live-search] [role="combobox"] { min-width:0; }

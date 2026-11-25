@@ -1,0 +1,32 @@
+{% load ui_language %}
+<nav class="nav flex-column gap-1">
+  <a class="nav-link" href="/user/dashboard/">
+    <i class="bi bi-grid">
+    </i>{% ui "Dashboard" %}</a>
+    <a class="nav-link" href="/user/detect/">
+      <i class="bi bi-camera">
+      </i>{% ui "Detect disease" %}</a>
+      <a class="nav-link" href="/user/history/">
+        <i class="bi bi-clock-history">
+        </i>{% ui "History" %}</a>
+          <a class="nav-link" href="/user/videos/">
+            <i class="bi bi-play-btn">
+            </i>{% ui "Treatment videos" %}</a>
+            <a class="nav-link" href="/user/reports/">
+              <i class="bi bi-file-earmark-text">
+              </i>{% ui "Reports" %}</a>
+              <a class="nav-link" href="/user/feedback/">
+                <i class="bi bi-chat-square-heart">
+                </i>{% ui "Feedback" %}</a>
+                <a class="nav-link" href="/user/profile/">
+                  <i class="bi bi-person">
+                  </i>{% ui "Profile" %}</a>
+                  <a class="nav-link" href="/user/settings/">
+                    <i class="bi bi-sliders">
+                    </i>{% ui "Settings" %}</a>
+                    <hr class="border-light opacity-25">
+                    <a class="nav-link logout-link" href="/logout/">
+                      <i class="bi bi-box-arrow-left">
+                      </i>{% ui "Logout" %}</a>
+                    </nav>
+

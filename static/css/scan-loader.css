@@ -1,0 +1,37 @@
+/* Isolated from the supplied demo's page-wide reset and fixed timer. */
+.page-wrap #scanProgress.scan-loader {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    margin: 1rem 0 0 !important;
+    padding: 1rem;
+    overflow: hidden;
+    background: #000;
+    color: #eff8f1;
+    border: 0;
+    border-radius: 1rem;
+}
+.scan-loader-panel { width: 100%; max-width: 360px; min-width: 0; margin: auto; text-align: center; }
+.scan-loader-panel h2 { color: #eff8f1 !important; font-size: clamp(1rem, 3vw, 1.2rem); line-height: 1.4; margin: 0; }
+.scan-loader-stage { position: relative; width: 100%; max-width: 240px; min-width: 0; aspect-ratio: 3 / 4; margin: .5rem auto; background: #000; border-radius: 20px; overflow: hidden; }
+.scan-loader-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.scan-loader-percent { position: absolute; right: 9%; bottom: 6.2%; padding: .38em .95em; min-width: 4.6em; border-radius: 999px; background: rgba(255, 255, 255, .2); color: #e5eae6; font-size: 1.1rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.scan-loader-percent.done { background: rgba(40, 120, 65, .6); color: #fff; }
+.scan-loader-message { min-height: 1.5em; margin: .5rem 0; color: #d0e1d5; line-height: 1.5; }
+.scan-loader-note { margin: .25rem 0 0; font-size: .8rem; color: #a9bdb0; line-height: 1.5; }
+#detectForm.scan-is-running .upload-zone { display: none; }
+@media (max-width: 575.98px) {
+    .page-wrap #scanProgress.scan-loader { padding: .75rem; margin-top: 0 !important; }
+    .scan-loader-stage { max-width: 210px; }
+    .scan-loader-percent { font-size: 1rem; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+    .scan-loader-panel { max-width: 520px; display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); gap: .5rem 1rem; align-items: center; }
+    .scan-loader-stage { grid-column: 1; grid-row: 1 / 4; margin: 0; }
+    .scan-loader-panel h2, .scan-loader-message, .scan-loader-note { grid-column: 2; margin: 0; }
+}

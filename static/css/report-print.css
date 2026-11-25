@@ -1,0 +1,119 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 48px;
+  background: #edf1ee;
+  color: #25362d;
+  font: 14px/1.65 Arial, "Nirmala UI", sans-serif;
+}
+.report-toolbar {
+  width: 210mm;
+  max-width: 100%;
+  margin: 0 auto 20px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.report-toolbar form { margin: 0; }
+.report-toolbar a, .report-toolbar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  font: inherit;
+  color: #176b4d;
+  background: #fff;
+  border: 1px solid #d5e0d8;
+  border-radius: 8px;
+  padding: 8px 12px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.report-toolbar button:disabled { opacity: .5; cursor: default; }
+.report-toolbar > * { min-width: 0; max-width: 100%; }
+.report-toolbar a, .report-toolbar button { white-space: normal; overflow-wrap: anywhere; text-align: center; }
+.report-toolbar :is(a, button):focus-visible { outline: 3px solid #176b4d; outline-offset: 3px; }
+.report-document {
+  position: relative;
+  isolation: isolate;
+  width: 210mm;
+  max-width: 100%;
+  min-height: 297mm;
+  margin: 0 auto;
+  padding: 17mm 16mm;
+  background: #fff;
+  box-shadow: 0 3px 24px rgba(28, 55, 40, .12);
+  overflow-wrap: anywhere;
+}
+.report-document > :not(.report-watermark) { position: relative; z-index: 1; }
+.report-watermark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 297mm;
+  object-fit: contain;
+  z-index: 0;
+  pointer-events: none;
+}
+.report-brand {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 18px;
+  font-size: 22px;
+  font-weight: bold;
+  color: #176b4d;
+  text-decoration: none;
+}
+.report-brand img { flex: none; width: 34px; height: 34px; object-fit: contain; }
+header { border-bottom: 2px solid #176b4d; }
+.eyebrow { font-size: 11px; letter-spacing: 2px; color: #176b4d; }
+h1 { font-size: 24px; line-height: 1.3; }
+h2 { font-size: 18px; color: #176b4d; margin: 24px 0 10px; break-after: avoid; }
+h3 { font-size: 15px; break-after: avoid; }
+.muted, figcaption { font-size: 12px; color: #64756b; }
+.notice { border-left: 3px solid #176b4d; padding-left: 12px; }
+.report-summary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 24px; }
+.report-summary div { border-bottom: 1px solid #dce7df; padding: 8px 0; min-width: 0; }
+dt { font-size: 12px; color: #64756b; }
+dd { margin: 3px 0; overflow-wrap: anywhere; }
+.report-image { display: block; max-width: 100%; max-height: 74mm; width: auto; height: auto; margin: auto; object-fit: contain; }
+figure { margin: 22px 0; text-align: center; }
+.guidance-item, .report-video a { overflow-wrap: anywhere; }
+.report-video { margin-bottom: 18px; }
+footer { border-top: 1px solid #dce7df; margin-top: 24px; padding-top: 12px; font-size: 11px; color: #64756b; }
+@media (max-width: 575px) {
+  body { padding: 12px 8px 24px; }
+  .report-document { min-height: 0; padding: 24px 20px; }
+  .report-summary { grid-template-columns: minmax(0, 1fr); }
+  .report-toolbar { gap: 6px; }
+  .report-toolbar > * { flex: 1 1 140px; }
+  .report-toolbar form button { width: 100%; }
+  .report-toolbar a, .report-toolbar button { min-height: 44px; padding: 8px 10px; font-size: 13px; }
+  h1 { font-size: 21px; }
+}
+@page {
+  size: A4 portrait;
+  margin: 17mm 16mm;
+  @bottom-right { content: "Page " counter(page); font: 9pt Arial; }
+}
+@media print {
+  body { padding: 0; background: #fff; font-size: 10.5pt; }
+  .report-toolbar { display: none !important; }
+  .report-document { width: auto; max-width: none; min-height: 0; padding: 0; margin: 0; background: transparent; box-shadow: none; }
+  .report-watermark { position: fixed; top: -17mm; left: -16mm; width: 210mm; height: 297mm; max-height: none; object-fit: contain; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .report-summary { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  h1 { font-size: 20pt; }
+  h2 { font-size: 13pt; break-after: avoid; }
+  h3 { font-size: 11pt; }
+  p { orphans: 3; widows: 3; }
+  figure, .report-summary div { break-inside: avoid; }
+  .report-image { max-height: 72mm; }
+  footer { font-size: 8pt; }
+  a { color: #176b4d; text-decoration: underline; }
+  .report-brand { text-decoration: none; }
+}

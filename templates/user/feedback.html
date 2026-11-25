@@ -1,0 +1,18 @@
+﻿{% extends 'base/user_base.html' %}{% load ui_language %}
+{% block title %}{% ui 'Feedback' %}{% endblock %}
+{% block content %}
+{% include 'components/page_header.html' with eyebrow='Help us improve' title='Share feedback' subtitle='Tell us about your detection experience or suggest an improvement.' %}
+<div class="row g-4"><div class="col-lg-7">
+<form class="card p-4" method="post" action="{% url 'user_feedback' %}" autocomplete="off">{% csrf_token %}
+{% if feedback_form.errors %}<div class="alert alert-danger" role="alert">{% ui 'Please check the selected scan, rating, and comments.' %}{{ feedback_form.errors }}</div>{% endif %}
+<label class="form-label" for="feedbackScan">{% ui 'Select scan' %}</label>
+<select class="form-select mb-3" id="feedbackScan" name="session_id" required><option value="" {% if not feedback_form.session_id.value %}selected{% endif %}>{% ui "Select scan" %}</option>{% for scan in scan_sessions %}<option value="{{ scan.pk }}" {% if feedback_form.session_id.value|stringformat:'s' == scan.pk|stringformat:'s' %}selected{% endif %}>{{ scan.result.analysis_json.disease_name|default:'Plant scan'|disease_label }} — {{ scan.created_at|date:'d M Y, H:i' }}</option>{% empty %}<option value="">{% ui 'Complete a plant scan before sending feedback.' %}</option>{% endfor %}</select>
+<fieldset><legend class="h5">{% ui 'How was your experience?' %}</legend><div class="d-flex gap-2 mb-4" aria-label="{% ui 'Rating' %}">
+{% for n in '12345'|make_list %}<input class="btn-check" type="radio" name="rating" value="{{ n }}" id="rating{{ n }}" required {% if feedback_form.rating.value|stringformat:'s' == n %}checked{% endif %}><label class="btn btn-outline-success" for="rating{{ n }}">{{ n }} <i class="bi bi-star"></i></label>{% endfor %}</div></fieldset>
+<label class="form-label" for="topic">{% ui 'Topic' %}</label><select class="form-select mb-3" id="topic" name="topic" required><option value="" {% if not feedback_form.topic.value %}selected{% endif %}>{% ui "Select topic" %}</option><option value="detection" {% if feedback_form.topic.value == 'detection' %}selected{% endif %}>{% ui 'Detection quality' %}</option><option value="usability" {% if feedback_form.topic.value == 'usability' %}selected{% endif %}>{% ui 'Ease of use' %}</option><option value="treatment" {% if feedback_form.topic.value == 'treatment' %}selected{% endif %}>{% ui 'Treatment content' %}</option></select>
+<div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="isAccurate" name="is_accurate" {% if feedback_form.is_accurate.value %}checked{% endif %}><label class="form-check-label" for="isAccurate">{% ui 'The prediction matched my plant condition.' %}</label></div>
+<label class="form-label" for="feedbackText">{% ui 'Your feedback' %}</label><textarea class="form-control mb-3" rows="6" id="feedbackText" name="comments" maxlength="5000" required>{{ feedback_form.comments.value|default_if_none:'' }}</textarea>
+<button class="btn btn-vedanta" type="submit" {% if not scan_sessions %}disabled{% endif %}>{% ui 'Send feedback' %}</button></form></div>
+<div class="col-lg-5"><div class="card bg-soft border-0"><div class="card-body p-4"><h2 class="h5">{% ui 'What happens next?' %}</h2><p class="text-secondary">{% ui 'Our product team reviews feedback regularly. Please avoid sharing private or sensitive information.' %}</p></div></div>
+{% for entry in feedbacks %}<article class="card mt-3 p-3"><h2 class="h6">{{ entry.session.result.analysis_json.disease_name|disease_label }}</h2><p class="small text-secondary">{{ entry.rating }}/5 · {{ entry.get_topic_display|ui }} · {{ entry.get_status_display|ui }}</p><p>{{ entry.comments|linebreaksbr }}</p></article>{% endfor %}</div></div>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% load ui_language %}
+{% load static %}
+<nav class="navbar public-nav sticky-top" aria-label="Primary navigation" data-public-navbar>
+  <div class="container">
+    <a class="navbar-brand brand-lockup d-flex align-items-center gap-2" href="/" aria-label="Vedanta.ai home">
+      <img src="{% static 'icons/plant_logo.svg' %}?v=leaf-detect-v3" alt="">
+      <span><strong>Vedanta.ai</strong><small>{% ui "AI plant disease detection" %}</small></span>
+    </a>
+    <div class="d-none d-xl-flex navbar-center" role="navigation" data-primary-links="desktop">
+      {% include 'components/public_primary_links.html' %}
+    </div>
+    <div class="d-none d-xl-flex align-items-center gap-2">
+      {% include 'components/language_switcher.html' %}
+      <button class="nav-icon-btn" type="button" data-theme-toggle aria-label="{% ui "Toggle color theme" %}"><i class="bi bi-moon-stars" aria-hidden="true"></i></button>
+      {% if user_authenticated %}
+        <div class="dropdown profile-nav-dropdown">
+          <button class="user-menu profile-icon-only" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% ui "Open profile card" %}">
+            <img src="{% static 'images/avatar.svg' %}" alt="">
+          </button>
+          <div class="dropdown-menu dropdown-menu-end profile-dropdown-card">
+            <div class="profile-dropdown-head">
+              <img src="{% static 'images/avatar.svg' %}" alt="">
+              <span><strong>{{ user_name }}</strong><small>{{ user_email }}</small></span>
+            </div>
+            <hr class="dropdown-divider">
+            <nav aria-label="{% ui "Account navigation" %}" data-account-links="desktop">
+              {% include 'components/public_account_links.html' with link_class='dropdown-item' %}
+            </nav>
+          </div>
+        </div>
+      {% else %}
+        <div class="d-flex gap-2" data-auth-links="desktop">{% include 'components/public_auth_links.html' %}</div>
+      {% endif %}
+    </div>
+    <div class="mobile-account-actions d-flex d-xl-none gap-2" aria-label="Account options">
+      {% if user_authenticated %}
+        <a class="btn btn-vedanta" href="{% if is_admin %}/admin/dashboard/{% else %}/user/dashboard/{% endif %}">{% ui "Dashboard" %}</a>
+      {% else %}
+        {% include 'components/public_auth_links.html' %}
+      {% endif %}
+    </div>
+    <div class="public-mobile-controls d-flex d-xl-none align-items-center">
+      {% include 'components/language_switcher.html' %}
+      {% if user_authenticated %}
+      <div class="public-mobile-profile profile-hover d-none">
+        <button class="profile-hover-trigger profile-icon-only" type="button" aria-label="{% ui "Open profile card" %}" aria-expanded="false" aria-controls="publicMobileProfileCard">
+          <img class="avatar" src="{% static 'images/avatar.svg' %}" alt="">
+        </button>
+        <div class="profile-hover-card" id="publicMobileProfileCard" aria-label="{% ui "Account navigation" %}">
+          <div class="profile-card-head"><div><strong>{{ user_name }}</strong><small>{{ user_email }}</small></div></div>
+          <nav class="profile-card-links">{% include 'components/public_account_links.html' with link_class='' %}</nav>
+        </div>
+      </div>
+      {% endif %}
+      <button class="nav-icon-btn" type="button" data-theme-toggle aria-label="{% ui "Toggle color theme" %}" aria-pressed="false">
+        <i class="bi bi-moon-stars" aria-hidden="true"></i>
+      </button>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="offcanvas" data-bs-target="#publicMobileNav" aria-controls="publicMobileNav" aria-label="{% ui "Open navigation" %}">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
+          <path d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</nav>
+<div class="offcanvas offcanvas-end public-mobile-nav" tabindex="-1" id="publicMobileNav" aria-labelledby="publicMobileNavLabel">
+  <div class="offcanvas-header">
+    <a class="navbar-brand brand-lockup d-flex align-items-center gap-2" href="/">
+      <img src="{% static 'icons/plant_logo.svg' %}?v=leaf-detect-v3" alt="">
+      <span><strong id="publicMobileNavLabel">Vedanta.ai</strong><small>{% ui "AI plant disease detection" %}</small></span>
+    </a>
+    <button class="btn-close" type="button" data-bs-dismiss="offcanvas" aria-label="{% ui "Close navigation" %}"></button>
+  </div>
+  <div class="offcanvas-body d-flex flex-column">
+    <button class="btn btn-light d-flex align-items-center gap-2" type="button" data-theme-toggle aria-label="{% ui "Toggle color theme" %}">
+      <i class="bi bi-moon-stars" aria-hidden="true"></i><span>{% ui "Appearance" %}</span>
+    </button>
+    <nav class="mobile-nav-links" aria-label="Primary navigation" data-primary-links="mobile">
+      {% include 'components/public_primary_links.html' %}
+    </nav>
+    <hr>
+    {% if user_authenticated %}
+      <div class="profile-card-head">
+        <strong>{{ user_name }}</strong><small>{{ user_email }}</small>
+      </div>
+      <nav class="mobile-nav-links" aria-label="{% ui "Account navigation" %}" data-account-links="mobile">
+        {% include 'components/public_account_links.html' with link_class='' %}
+      </nav>
+    {% else %}
+      <div class="d-grid gap-2" data-auth-links="mobile">{% include 'components/public_auth_links.html' %}</div>
+    {% endif %}
+  </div>
+</div>

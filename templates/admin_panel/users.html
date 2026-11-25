@@ -1,0 +1,209 @@
+﻿{% extends 'base/admin_base.html' %}
+{% load ui_language %}
+{% block title %}{% ui "Users" %}{% endblock %}
+{% block content %}
+  <div class="admin-page-heading mb-4">
+    <p class="eyebrow mb-1">{% ui "Account management" %}</p>
+    <h1 class="h2 mb-1">{% ui "Users" %}</h1>
+    <p class="text-secondary mb-0">{% ui "Search accounts, review status, and manage access." %}</p>
+  </div>
+  {% if date_error %}<div class="alert alert-danger" role="alert">{{ date_error|ui }}</div>{% endif %}
+  {% for message in messages %}
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+      {{ message|ui }}
+      <button class="btn-close" data-bs-dismiss="alert" aria-label="{% ui "Close" %}"></button>
+    </div>
+  {% endfor %}
+  <form class="card admin-filter-card mb-4" method="get">
+    <div class="card-body d-flex flex-wrap gap-2">
+      <div class="input-group flex-grow-1">
+        <span class="input-group-text">
+          <i class="bi bi-search">
+          </i>
+        </span>
+        <input class="form-control"
+               name="q"
+               value="{{ query }}"
+               placeholder="{% ui "Search by name or email" %}"
+               aria-label="{% ui "Search users" %}">
+      </div>
+<div><label class="form-label small" for="listFrom">{% ui 'From date' %}</label><input class="form-control" type="date" id="listFrom" name="from_date" value="{{ from_date }}"></div><div><label class="form-label small" for="listTo">{% ui 'To date' %}</label><input class="form-control" type="date" id="listTo" name="to_date" value="{{ to_date }}"></div>      <button class="btn btn-vedanta" type="submit">{% ui "Search" %}</button>
+      {% if query or status_filter or from_date or to_date or request.GET.record %}
+        <a class="btn btn-light" href="/admin/users/">{% ui "Clear" %}</a>
+      {% endif %}
+      <select class="form-select w-auto" aria-label="{% ui "Filter users by status" %}" name="status">
+        <option value="">{% ui "All statuses" %}</option>
+        <option value="active" {% if status_filter == 'active' %}selected{% endif %}>{% ui "Active" %}</option>
+        <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>{% ui "Inactive" %}</option>
+      </select>
+    </div>
+  </form>
+<div class="d-flex justify-content-end mb-3"><button class="btn btn-light" type="button" data-export-pdf data-pdf-target="usersTable" data-pdf-title="{% ui 'Users' %}" >{% ui 'Download PDF (current page)' %}</button></div>  <div class="card admin-data-card">
+    <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+      <div><h2 class="h6 mb-1">{% ui "User records" %}</h2><small class="text-secondary">{% ui "Registered platform accounts" %}</small></div>
+      <span class="badge text-bg-light" data-table-count="usersTable"></span>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0 admin-responsive-table" id="usersTable">
+        <thead>
+          <tr>
+            <th>{% ui "Name" %}</th>
+            <th>{% ui "Email" %}</th>
+            <th>{% ui "Registration date" %}</th>
+            <th>{% ui "Detections" %}</th>
+            <th>{% ui "Status" %}</th>
+            <th class="text-end">{% ui "Actions" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for account in managed_users %}
+            <tr id="notification-record-{{ account.pk }}" data-record-date="{{ account.date_joined|date:'Y-m-d' }}">
+              <td data-label="{% ui "Name" %}">
+                <strong>{{ account.get_full_name|default:account.username }}</strong>
+              </td>
+              <td data-label="{% ui "Email" %}">{{ account.email|default:account.username }}</td>
+              <td data-label="{% ui "Registration date" %}">{{ account.date_joined|date:'d M Y' }}</td>
+              <td data-label="{% ui "Detections" %}">0</td>
+              <td data-label="{% ui "Status" %}">
+                <span class="badge {% if account.is_active %}text-bg-success{% else %}text-bg-secondary{% endif %}">
+                  {% if account.is_active %}Active{% else %}Inactive{% endif %}
+                </span>
+              </td>
+              <td data-label="{% ui "Actions" %}" class="text-end">
+                <button class="btn btn-sm btn-light"
+                        data-bs-toggle="modal"
+                        data-bs-target="#editUser{{ account.id }}">
+                  <i class="bi bi-pencil">
+                  </i>
+                  <span>{% ui "Edit" %}</span>
+                </button>
+                <button class="btn btn-sm btn-outline-warning"
+                        data-bs-toggle="modal"
+                        data-bs-target="#toggleUser{{ account.id }}">
+                  {% if account.is_active %}
+                    <i class="bi bi-person-slash">
+                    </i>
+                  {% else %}
+                    <i class="bi bi-person-check">
+                    </i>
+                  {% endif %}
+                </button>
+                <button class="btn btn-sm btn-outline-danger"
+                        data-bs-toggle="modal"
+                        data-bs-target="#deleteUser{{ account.id }}">
+                  <i class="bi bi-trash">
+                  </i>
+                </button>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="7">
+                <div class="empty-search">
+                  <i class="bi bi-people">
+                  </i>
+                  <h2 class="h5">{% ui "No users found" %}</h2>
+                  <p class="text-secondary mb-0">{% ui "Try a different search term." %}</p>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% include 'components/admin_pagination.html' %}
+  {% for account in managed_users %}
+    <div class="modal fade"
+         id="editUser{{ account.id }}"
+         tabindex="-1"
+         aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 class="modal-title h5">{% ui "User details" %}</h2>
+            <button class="btn-close" data-bs-dismiss="modal" aria-label="{% ui "Close" %}"></button>
+          </div>
+          <div class="modal-body">
+            <dl class="row mb-0">
+              <dt class="col-4">{% ui "Name" %}</dt>
+              <dd class="col-8">
+                {{ account.get_full_name|default:account.username }}
+              </dd>
+              <dt class="col-4">{% ui "Email" %}</dt>
+              <dd class="col-8">
+                {{ account.email }}
+              </dd>
+              <dt class="col-4">{% ui "Joined" %}</dt>
+              <dd class="col-8">
+                {{ account.date_joined|date:'d M Y, H:i' }}
+              </dd>
+            </dl>
+            <div class="alert alert-light border mt-3 mb-0">{% ui "User details" %}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal fade"
+         id="toggleUser{{ account.id }}"
+         tabindex="-1"
+         aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 class="modal-title h5">{% if account.is_active %}Deactivate{% else %}Activate{% endif %} user?</h2>
+            <button class="btn-close" data-bs-dismiss="modal" aria-label="{% ui "Close" %}"></button>
+          </div>
+          <div class="modal-body">
+            This will
+            {% if account.is_active %}
+              block
+            {% else %}
+              restore
+            {% endif %}
+            access for <strong>{{ account.email|default:account.username }}</strong>.
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-light" data-bs-dismiss="modal">{% ui "Cancel" %}</button>
+          <form method="post" action="/admin/users/{{ account.id }}/toggle/">
+            {% csrf_token %}{% include 'components/admin_list_return.html' %}
+            <button class="btn btn-warning" type="submit">{% ui "Confirm" %}</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal fade"
+       id="deleteUser{{ account.id }}"
+       tabindex="-1"
+       aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5">{% ui "Delete user?" %}</h2>
+          <button class="btn-close" data-bs-dismiss="modal" aria-label="{% ui "Close" %}"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-danger mb-0">
+            {% ui "This permanently deletes" %} <strong>{{ account.email|default:account.username }}</strong>{% ui ". This action cannot be undone." %}
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-light" data-bs-dismiss="modal">{% ui "Cancel" %}</button>
+        <form method="post" action="/admin/users/{{ account.id }}/delete/">
+          {% csrf_token %}{% include 'components/admin_list_return.html' %}
+          <button class="btn btn-danger" type="submit">{% ui "Delete user" %}</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endfor %}
+{% endblock %}
+
+
+
+
+
+
+

@@ -1,0 +1,21 @@
+{% load ui_language %}
+<div class="modal fade"
+     id="{{ modal_id|default:'detailModal' }}"
+     tabindex="-1"
+     aria-labelledby="{{ modal_id|default:'detailModal' }}Label"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title fs-5"
+            id="{{ modal_id|default:'detailModal' }}Label">{{ modal_title|default:'Vedanta.ai details' }}</h2>
+        <button class="btn-close" data-bs-dismiss="modal" aria-label="{% ui "Close" %}"></button>
+      </div>
+      <div class="modal-body">{{ modal_body|default:'Detailed information will appear here.' }}</div>
+      <div class="modal-footer">
+        <button class="btn btn-light" data-bs-dismiss="modal">{% ui "Close" %}</button>
+        <button class="btn btn-vedanta">{% ui "Save" %}</button>
+      </div>
+    </div>
+  </div>
+</div>

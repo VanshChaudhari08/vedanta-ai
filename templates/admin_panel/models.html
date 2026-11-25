@@ -1,0 +1,149 @@
+{% extends 'base/admin_base.html' %}
+{% load ui_language %}
+{% block title %}{% ui "AI Model Management" %}{% endblock %}
+{% block content %}
+<style>
+  .page-wrap:has(#modelsWorkspace) {padding:clamp(12px,2vw,24px)}
+  #modelsWorkspace {min-width:0}
+  #modelsWorkspace .model-metrics {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:1rem}
+  #modelsWorkspace .model-metric {min-width:0}
+  #modelsWorkspace .model-metric-value {font-size:1.25rem;line-height:1.5;margin-top:.35rem}
+  #modelsWorkspace .model-table td > div {min-width:0}
+  #modelsWorkspace .model-table th {font-size:.8rem;color:var(--muted);font-weight:600}
+  #modelsWorkspace .model-table td {line-height:1.6}
+  #modelsWorkspace .card-body > div {min-width:0}
+  #modelsWorkspace .model-summary-icon {flex-shrink:0}
+  #modelsWorkspace .model-table {width:100%;table-layout:fixed}
+  #modelsWorkspace .model-table th, #modelsWorkspace .model-table td {padding:1rem;vertical-align:top;overflow-wrap:anywhere;white-space:normal}
+  #modelsWorkspace .model-table th:nth-child(1) {width:30%}
+  #modelsWorkspace .model-table th:nth-child(2) {width:18%}
+  #modelsWorkspace .model-table th:nth-child(3) {width:10%}
+  #modelsWorkspace .model-table th:nth-child(4) {width:30%}
+  #modelsWorkspace .model-table th:nth-child(5) {width:12%}
+  #modelsWorkspace .badge {white-space:normal;text-align:left;line-height:1.5}
+  #modelsWorkspace .model-class-list {padding-left:1.15rem;margin-top:.75rem;margin-bottom:0}
+  #modelsWorkspace summary {cursor:pointer;font-weight:600}
+  #modelsWorkspace .model-table .model-name {font-size:.95rem;line-height:1.5}
+  @media(max-width:767.98px) {
+    #modelsWorkspace .model-table td {padding:.6rem 0;gap:1rem;align-items:flex-start}
+    #modelsWorkspace .model-table td::before {flex:0 0 100%}
+    #modelsWorkspace .model-table td > * {min-width:0;max-width:100%;text-align:left}
+    #modelsWorkspace .model-table td > .badge {min-width:min-content}
+    #modelsWorkspace .model-table td[colspan] > * {max-width:100%}
+  }
+</style>
+<div id="modelsWorkspace">
+  {% include 'components/page_header.html' with eyebrow='Model inventory' title='AI Model Management' subtitle='View available models, file details, and recorded scan activity.' %}
+
+  <!-- Top Metrics Bar -->
+  <div class="model-metrics mb-4">
+    <div class="model-metric">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body p-3 d-flex align-items-center gap-3">
+          <div class="rounded-3 bg-success bg-opacity-10 text-success p-3 fs-3 d-flex align-items-center justify-content-center" style="width: 56px; height: 56px; flex-shrink: 0;">
+            <i class="bi bi-cpu"></i>
+          </div>
+          <div>
+            <div class="small text-muted fw-semibold">{% ui "Available Weight Files" %}</div>
+            <div class="model-metric-value fw-bold text-body">{{ total_models }} {% ui "Files" %}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="model-metric">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body p-3 d-flex align-items-center gap-3">
+          <div class="rounded-3 bg-primary bg-opacity-10 text-primary p-3 fs-3 d-flex align-items-center justify-content-center" style="width: 56px; height: 56px; flex-shrink: 0;">
+            <i class="bi bi-diagram-3"></i>
+          </div>
+          <div>
+            <div class="small text-muted fw-semibold">{% ui "Known Class Labels" %}</div>
+            <div class="model-metric-value fw-bold text-body">{% if inspected_models %}{{ total_classes }} {% ui "Labels" %}{% else %}{% ui "Not inspected" %}{% endif %}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="model-metric">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body p-3 d-flex align-items-center gap-3">
+          <div class="rounded-3 bg-warning bg-opacity-10 text-warning p-3 fs-3 d-flex align-items-center justify-content-center" style="width: 56px; height: 56px; flex-shrink: 0;">
+            <i class="bi bi-flower1"></i>
+          </div>
+          <div>
+            <div class="small text-muted fw-semibold">{% ui "Known Crops" %}</div>
+            <div class="model-metric-value fw-bold text-body">{% if inspected_models %}{{ total_crops }} {% ui "Crops" %}{% else %}{% ui "Not inspected" %}{% endif %}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="model-metric">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body p-3 d-flex align-items-center gap-3">
+          <div class="rounded-3 bg-info bg-opacity-10 text-info p-3 fs-3 d-flex align-items-center justify-content-center" style="width: 56px; height: 56px; flex-shrink: 0;">
+            <i class="bi bi-speedometer2"></i>
+          </div>
+          <div>
+            <div class="small text-muted fw-semibold">{% ui "Recorded Scan Processing" %}</div>
+            <div class="model-metric-value fw-bold text-body">{% if processing_time_ms != None %}{{ processing_time_ms|floatformat:1 }} ms{% else %}{% ui "Not measured" %}{% endif %}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <details class="card mb-4">
+    <summary class="p-3 small text-secondary">{% ui 'Runtime details' %}</summary>
+    <div class="px-3 pb-3">  <p class="small text-secondary mb-3">{% ui "Loaded in this worker" %}: {{ loaded_models }}. {% ui "Files with inspected metadata" %}: {{ inspected_models }}. {% ui "Class and crop counts cover inspected files only." %}</p>
+  <p class="small text-secondary mb-4">{% ui "Average from the latest 200 scan records." %} {% ui "Timing samples" %}: {{ timing_sample_count }}. {% ui "It includes pipeline work and is not a model-only inference benchmark." %}</p>
+    </div>
+  </details>
+  {% if missing_records %}<div class="alert alert-warning text-break" role="status">{% ui "Database records without a matching weight file:" %} {% for name in missing_records %}{{ name }}{% if not forloop.last %}, {% endif %}{% endfor %}. {% ui "These records are excluded from available-file counts." %}</div>{% endif %}
+  {% if retired_records %}
+  <details class="card border-0 shadow-sm mb-4">
+    <summary class="card-body py-3">{% ui "Retired model records" %} ({{ retired_records|length }})</summary>
+    <div class="card-body pt-0"><p class="small text-secondary">{% ui "These inactive records have no weight file available. They are retained for historical scan references and excluded from available-file counts." %}</p><div class="d-flex flex-wrap gap-2">{% for name in retired_records %}<span class="badge bg-light text-secondary border text-wrap">{{ name }} &middot; {% ui "Retired" %}</span>{% endfor %}</div></div>
+  </details>
+  {% endif %}
+  <section class="card admin-data-card" aria-labelledby="modelInventoryTitle">
+    <div class="card-header bg-transparent d-flex justify-content-between align-items-center gap-3 py-3">
+      <h2 class="h6 mb-0" id="modelInventoryTitle">{% ui 'Available Weight Files' %}</h2><span class="badge text-bg-light">{{ total_models }}</span>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0 admin-responsive-table model-table" aria-labelledby="modelInventoryTitle">
+        <thead><tr><th scope="col">{% ui 'Model' %}</th><th scope="col">{% ui 'Status' %}</th><th scope="col">{% ui 'File size' %}</th><th scope="col">{% ui 'Model metadata' %}</th><th scope="col">{% ui 'Saved scans:' %}</th></tr></thead>
+        <tbody>
+          {% for model in models %}
+          <tr>
+            <td data-label="{% ui 'Model' %}"><div><h3 class="model-name fw-semibold mb-2">{{ model.display_name }}</h3><div class="small text-secondary font-monospace mb-2">models/{{ model.filename }}</div><div class="small text-secondary">{% ui 'Architecture:' %} {{ model.architecture|ui }}</div></div></td>
+            <td data-label="{% ui 'Status' %}"><span class="badge {% if model.is_loaded %}text-bg-success{% else %}text-bg-light{% endif %}"><i class="bi {% if model.is_loaded %}bi-check-circle{% else %}bi-hdd{% endif %} me-1" aria-hidden="true"></i>{{ model.status|ui }}</span></td>
+            <td data-label="{% ui 'File size' %}"><span class="small">{{ model.file_size_mb|floatformat:2 }} MB</span></td>
+            <td data-label="{% ui 'Model metadata' %}"><div>
+              {% if model.metadata_inspected %}
+                <details><summary class="small">{{ model.classes_count }} {% ui 'Labels' %}</summary>
+                  <div class="small text-secondary mt-3 mb-2">{% ui 'Known Crops' %}</div>
+                  <div class="d-flex flex-wrap gap-2">{% for crop in model.crops %}<span class="badge text-bg-light">{{ crop }}</span>{% empty %}<span class="small text-secondary">{% ui 'Not available from inspected metadata.' %}</span>{% endfor %}</div>
+                  <div class="small text-secondary mt-3">{% ui 'Inspected class labels' %}</div>
+                  <ul class="model-class-list small">{% for cls in model.classes %}<li class="mb-1">{{ cls }}</li>{% endfor %}</ul>
+                  {% if model.cpu_benchmark %}
+                  <div class="border-top mt-3 pt-3 small">
+                    <strong>{% ui 'Synthetic CPU timing' %}: {{ model.cpu_benchmark.median_ms|floatformat:1 }} ms</strong>
+                    <p class="text-secondary mt-1 mb-1">{% ui 'Median prediction time on a synthetic image; not an accuracy measurement or production speed guarantee.' %}</p>
+                    <div class="text-secondary">{{ model.cpu_benchmark.width }} × {{ model.cpu_benchmark.height }} · {{ model.cpu_benchmark.runs }} {% ui 'Timed runs' %} · {{ model.cpu_benchmark.threads }} {% ui 'CPU threads' %}</div>
+                    <div class="text-secondary">{% ui 'Measured at' %}: {{ model.cpu_benchmark.measured_at }}</div>
+                  </div>
+                  {% endif %}
+                </details>
+              {% else %}<span class="small text-secondary">{% ui 'Not inspected' %}</span>{% endif %}
+            </div></td>
+            <td data-label="{% ui 'Saved scans:' %}"><span class="small fw-semibold">{% if model.usage_count != None %}{{ model.usage_count }}{% else %}{% ui 'Ambiguous model name' %}{% endif %}</span></td>
+          </tr>
+          {% empty %}<tr><td colspan="5" class="text-center text-secondary p-4">{% ui 'No weight files were found in the models directory.' %}</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

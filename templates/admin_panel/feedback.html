@@ -1,0 +1,106 @@
+﻿{% extends 'base/admin_base.html' %}
+{% load ui_language %}
+{% block title %}{% ui 'Feedback' %}{% endblock %}
+{% block content %}
+<style>
+  body.admin-body .page-wrap:has(#adminFeedback) {padding:clamp(12px, 2vw, 24px) !important;box-sizing:border-box}
+  body.admin-body:has(#feedbackTable) #adminFeedback {display:flex !important;flex-direction:column;gap:1.25rem;min-height:0;min-width:0;box-sizing:border-box}
+  #adminFeedback > .admin-page-heading, #adminFeedback > .admin-filter-card {margin-bottom:0 !important}
+  #adminFeedback .card-body, #adminFeedback .feedback-table-toolbar {padding:1rem}
+  #adminFeedback .feedback-filter-grid {display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr)) auto;gap:1rem;align-items:end;margin:0}
+  #adminFeedback .feedback-filter-grid > div {width:auto;min-width:0;padding:0;margin:0}
+  #adminFeedback .feedback-filter-grid .input-group {min-width:0;flex-wrap:nowrap}
+  #adminFeedback .form-control, #adminFeedback .form-select {min-width:0;max-width:100%;box-sizing:border-box}
+  #adminFeedback .feedback-filter-actions {display:flex;gap:.5rem;flex-wrap:wrap}
+  #adminFeedback .feedback-filter-actions .btn {min-height:38px}
+  #adminFeedback .feedback-table-toolbar {display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+  #adminFeedback .feedback-export {max-width:100%}
+  #adminFeedback .feedback-download {display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:42px;padding:.5rem 1rem;white-space:normal}
+  #adminFeedback .admin-data-card {height:auto;min-height:0}
+  #adminFeedback #feedbackTable th:nth-child(1) {width:20%}
+  #adminFeedback #feedbackTable th:nth-child(2) {width:8%}
+  #adminFeedback #feedbackTable th:nth-child(3) {width:13%}
+  #adminFeedback #feedbackTable th:nth-child(4) {width:27%}
+  #adminFeedback #feedbackTable th:nth-child(5) {width:14%}
+  #adminFeedback #feedbackTable th:nth-child(6) {width:18%}
+  #adminFeedback #feedbackTable th, #adminFeedback #feedbackTable td {overflow:visible;overflow-wrap:anywhere;white-space:normal;padding:.85rem .7rem}
+  #adminFeedback .feedback-details {min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+  #adminFeedback .feedback-comments {line-height:1.6}
+  #adminFeedback .feedback-status-form {min-width:0;width:100%;margin:0}
+  #adminFeedback .feedback-status-controls {display:flex;flex-direction:column;align-items:stretch;gap:.5rem}
+  #adminFeedback .feedback-status-controls .btn {align-self:flex-start;min-height:36px}
+  @media(max-width:1199.98px) {
+    #adminFeedback .feedback-filter-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+    #adminFeedback .feedback-filter-grid > div:first-child {grid-column:1 / -1}
+  }
+  @media(max-width:767.98px) {
+    #adminFeedback .feedback-table-toolbar {align-items:flex-start}
+    #adminFeedback .feedback-export, #adminFeedback .feedback-download {width:100%}
+    #adminFeedback .feedback-download {min-height:44px}
+    #adminFeedback #feedbackTable td {padding:.5rem 0;align-items:flex-start;gap:.75rem}
+    #adminFeedback #feedbackTable td::before {flex:0 0 100%;overflow-wrap:anywhere}
+    #adminFeedback #feedbackTable td > * {min-width:0;max-width:100%}
+    #adminFeedback #feedbackTable td > .badge {min-width:min-content}
+    #adminFeedback #feedbackTable td .feedback-details {text-align:left}
+    #adminFeedback .feedback-filter-actions .btn {flex:1;min-height:44px}
+    #adminFeedback #feedbackTable td[colspan] > * {max-width:100%}
+  }
+  @media(max-width:359.98px) {
+    #adminFeedback .feedback-filter-grid {grid-template-columns:minmax(0,1fr)}
+  }
+</style>
+<div class="admin-full-page" id="adminFeedback">
+  <div class="admin-page-heading mb-4">
+    <p class="eyebrow mb-1">{% ui 'Community' %}</p>
+    <h1 class="h2 mb-1">{% ui 'Feedback' %}</h1>
+    <p class="text-secondary mb-0">{% ui 'Review comments and close the loop with users.' %}</p>
+  </div>
+  {% if date_error %}<div class="alert alert-danger" role="alert">{{ date_error|ui }}</div>{% endif %}
+  <form method="get" class="card admin-filter-card mb-4">
+    <div class="card-body"><div class="feedback-filter-grid">
+      <div class="col-12 col-lg-4">
+        <label class="form-label small" for="feedbackSearch">{% ui 'Search feedback' %}</label>
+        <div class="input-group"><span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span><input class="form-control" id="feedbackSearch" name="q" value="{{ query }}" placeholder="{% ui 'Search feedback' %}"></div>
+      </div>
+      <div class="col-12 col-sm-4 col-lg-2">
+        <label class="form-label small" for="feedbackStatus">{% ui 'Status' %}</label>
+        <select class="form-select" name="status" id="feedbackStatus"><option value="">{% ui 'All statuses' %}</option>{% for code,label in feedback_statuses %}<option value="{{ code }}" {% if status_filter == code %}selected{% endif %}>{{ label|ui }}</option>{% endfor %}</select>
+      </div>
+      <div class="col-6 col-sm-4 col-lg-2"><label class="form-label small" for="listFrom">{% ui 'From date' %}</label><input class="form-control" type="date" id="listFrom" name="from_date" value="{{ from_date }}"></div>
+      <div class="col-6 col-sm-4 col-lg-2"><label class="form-label small" for="listTo">{% ui 'To date' %}</label><input class="form-control" type="date" id="listTo" name="to_date" value="{{ to_date }}"></div>
+      <div class="col-12 col-lg-2 feedback-filter-actions"><button type="submit" class="btn btn-vedanta">{% ui 'Search' %}</button><a class="btn btn-light" href="{% url 'admin_feedback' %}">{% ui 'Clear' %}</a></div>
+    </div></div>
+  </form>
+  <section class="card admin-data-card" aria-labelledby="feedbackTableTitle">
+    <div class="card-header bg-transparent feedback-table-toolbar">
+      <div><h2 class="h6 mb-1" id="feedbackTableTitle">{% ui 'Feedback records' %} <span class="badge text-bg-light ms-1">{{ total_feedback }}</span></h2><small class="text-secondary">{% ui 'Average rating' %}: {{ avg_rating }}/5</small></div>
+      <div class="feedback-export">
+        <button class="btn btn-outline-success feedback-download" type="button" data-export-pdf data-pdf-target="feedbackTable" data-pdf-title="{% ui 'Feedback' %}" {% if not feedbacks %}disabled{% endif %}><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>{% ui 'Download PDF' %}</button>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0 admin-responsive-table" id="feedbackTable" aria-labelledby="feedbackTableTitle">
+        <thead><tr><th scope="col">{% ui 'User' %}</th><th scope="col">{% ui 'Rating' %}</th><th scope="col">{% ui 'Topic' %}</th><th scope="col">{% ui 'Comments' %}</th><th scope="col">{% ui 'Date' %}</th><th scope="col">{% ui 'Status' %}</th></tr></thead>
+        <tbody>
+          {% for entry in feedbacks %}
+          <tr id="notification-record-{{ entry.pk }}" data-feedback-id="{{ entry.pk }}" data-record-date="{{ entry.submitted_at|date:'Y-m-d' }}">
+            <td data-label="{% ui 'User' %}"><div class="feedback-details"><div class="fw-semibold">{% firstof entry.user.get_full_name entry.user.username %}</div><small class="text-secondary">{{ entry.user.email }}</small></div></td>
+            <td data-label="{% ui 'Rating' %}"><span class="badge text-bg-light text-nowrap"><i class="bi bi-star-fill text-warning me-1" aria-hidden="true"></i>{{ entry.rating }}/5</span></td>
+            <td data-label="{% ui 'Topic' %}"><span class="small">{{ entry.get_topic_display|ui }}</span></td>
+            <td data-label="{% ui 'Comments' %}" class="feedback-comments"><div class="feedback-details small">{{ entry.comments|linebreaksbr }}</div></td>
+            <td data-label="{% ui 'Date' %}"><span class="small text-secondary">{{ entry.submitted_at|date:'d M Y, H:i' }}</span></td>
+            <td data-label="{% ui 'Status' %}">
+              <form class="feedback-status-form" method="post" action="{% url 'admin_feedback' %}">
+                {% csrf_token %}{% include 'components/admin_list_return.html' %}<input type="hidden" name="feedback_id" value="{{ entry.pk }}">
+                <div class="feedback-status-controls"><select name="status" class="form-select form-select-sm" aria-label="{% ui 'Status' %}: {% firstof entry.user.get_full_name entry.user.username %}">{% for code,label in feedback_statuses %}<option value="{{ code }}" {% if entry.status == code %}selected{% endif %}>{{ label|ui }}</option>{% endfor %}</select><button type="submit" class="btn btn-sm btn-outline-success">{% ui 'Save' %}</button></div>
+              </form>
+            </td>
+          </tr>
+          {% empty %}<tr><td colspan="6" class="text-center text-secondary p-5"><i class="bi bi-chat-left-text d-block fs-3 mb-2" aria-hidden="true"></i>{% ui 'No feedback yet.' %}</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include 'components/admin_pagination.html' %}
+  </section>
+</div>
+{% endblock %}

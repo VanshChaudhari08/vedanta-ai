@@ -1,0 +1,97 @@
+{% extends 'base/admin_base.html' %}
+{% load ui_language %}
+{% load static %}
+{% block title %}{% ui "Admin profile" %}{% endblock %}
+{% block content %}
+  <div class="admin-page-heading mb-4">
+    <p class="eyebrow mb-1">{% ui "Account" %}</p>
+    <h1 class="h2 mb-1">{% ui "Admin profile" %}</h1>
+    <p class="text-secondary mb-0">{% ui "Manage your profile information and photo." %}</p>
+  </div>
+  {% for message in messages %}
+    <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %} alert-dismissible fade show">
+      {{ message|ui }}
+      <button class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  {% endfor %}
+  <div class="row g-4">
+    <div class="col-12">
+      <article class="card">
+        <div class="card-body p-4">
+          <div class="profile-summary">
+            <img class="admin-profile-image"
+                 data-profile-preview
+                 src="{% static 'images/avatar.svg' %}"
+                 alt="Administrator profile">
+            <div>
+              <h2 class="h4 mb-1">{{ request.user.get_full_name|default:request.user.username }}</h2>
+              <p class="text-secondary mb-2">{{ request.user.email }}</p>
+              <span class="badge text-bg-success">{% ui "Administrator" %}</span>
+            </div>
+          </div>
+          <hr class="my-4">
+          <dl class="row mb-0">
+            <dt class="col-sm-4">{% ui "Name" %}</dt>
+            <dd class="col-sm-8">
+              {{ request.user.get_full_name|default:'Vedanta Administrator' }}
+            </dd>
+            <dt class="col-sm-4">{% ui "Email" %}</dt>
+            <dd class="col-sm-8">
+              {{ request.user.email }}
+            </dd>
+            <dt class="col-sm-4">{% ui "Last login" %}</dt>
+            <dd class="col-sm-8">
+              {{ request.user.last_login|date:'d M Y, H:i'|default:'Current session' }}
+            </dd>
+          </dl>
+          <div class="d-flex flex-wrap gap-2 mt-4">
+            <button class="btn btn-vedanta"
+                    data-bs-toggle="modal"
+                    data-bs-target="#editAdminProfile">
+              <i class="bi bi-pencil">
+              </i>{% ui "Edit profile" %}
+            </button>
+            <div data-local-profile-photo>
+            <label class="btn btn-light" for="adminPhoto">
+              <i class="bi bi-camera">
+              </i>{% ui "Change photo" %}
+            </label>
+            <input class="visually-hidden"
+                   id="adminPhoto"
+                   type="file"
+                   accept="image/jpeg,image/png,image/webp"
+                   name="photo" data-profile-photo>
+            <div class="profile-photo-status small mt-2"
+                 data-profile-photo-status
+                 aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+  <div class="modal fade" id="editAdminProfile" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5">{% ui "Edit profile" %}</h2>
+          <button class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form method="post" action="/admin/profile/">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="profile">
+          <div class="modal-body">
+            {% include 'components/form_field.html' with id='profileName' name='name' value=request.user.get_full_name label='Admin name' placeholder='Vedanta Administrator' required=True %}
+            {% include 'components/form_field.html' with id='profileEmail' name='email' value=request.user.email label='Admin email' field_type='email' required=True %}
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-light" type="button" data-bs-dismiss="modal">{% ui "Cancel" %}</button>
+            <button class="btn btn-vedanta">{% ui "Save changes" %}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+

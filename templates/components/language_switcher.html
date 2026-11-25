@@ -1,0 +1,19 @@
+{% load i18n ui_language %}
+{% get_current_language as current_language %}
+<div class="dropdown">
+  <button class="btn btn-light" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Language / भाषा / ભાષા" title="Language / भाषा / ભાષા">
+    <i class="bi bi-globe2" aria-hidden="true"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    {% get_available_languages as available_languages %}
+    {% for code,label in available_languages %}
+    <li>
+      <form method="post" action="{% url 'set_language' %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path|default:'/' }}">
+        <button class="dropdown-item{% if code == current_language %} active{% endif %}" type="submit" name="language" value="{{ code }}" lang="{{ code }}"{% if code == current_language %} aria-current="true"{% endif %}>{{ label }}</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+</div>

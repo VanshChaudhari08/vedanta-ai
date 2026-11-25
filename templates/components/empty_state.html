@@ -1,0 +1,9 @@
+{% load ui_language %}
+<div class="text-center py-5">
+  <div class="icon-tile mx-auto mb-3">
+    <i class="bi bi-inbox">
+    </i>
+  </div>
+  <h2 class="h5">{{ title|default:'Nothing here yet'|ui }}</h2>
+  <p class="text-secondary">{{ message|default:'New items will appear here when available.'|ui }}</p>
+</div>

@@ -1,0 +1,24 @@
+{% load ui_language %}
+{% load youtube_videos %}
+{% youtube_recommendation_input result_data as video_input %}
+{% youtube_crop_options as crop_options %}
+{% cached_diagnosis_videos result_data as initial_videos %}
+<section class="card mb-4 border-0 shadow-sm no-print" data-youtube-section data-inline-recommendations="true" data-export-token="{{ initial_videos.export_token }}" data-crop="{{ video_input.crop }}" data-disease="{{ video_input.disease }}" data-scientific-name="{{ video_input.scientific_name }}" aria-labelledby="youtubeHeading">
+  <div class="card-body p-4">
+    <h2 id="youtubeHeading" class="h5 fw-bold mb-3"><i class="bi bi-youtube text-danger me-2" aria-hidden="true"></i>{% ui "Recommended YouTube Videos" %}</h2>
+    <p class="text-secondary mb-1"><strong>{% ui "Diagnosed Condition:" %}</strong> {{ result_data.display_disease_name|default:video_input.disease|default:result_data.disease_name|default:'Unconfirmed' }}</p>
+    {% if video_input.crop %}<p class="small text-muted mb-2"><strong>{% ui "Crop" %}:</strong> {{ video_input.crop }}</p>{% endif %}
+    {% if not video_input.crop and video_input.disease %}
+      <div class="mb-3">
+        <label class="form-label small text-muted mb-1" for="youtubeCropSelect">{% ui "Optionally choose a crop for more specific videos" %}</label>
+        <select id="youtubeCropSelect" class="form-select form-select-sm" data-youtube-crop-select>
+          <option value="">{% ui "Any crop — general disease videos" %}</option>
+          {% for crop_option in crop_options %}<option value="{{ crop_option }}">{{ crop_option }}</option>{% endfor %}
+        </select>
+      </div>
+    {% endif %}
+    <p class="small text-muted mb-3">{% ui "The diagnosis is not confirmed; check with an agricultural expert before treatment." %}</p>
+    <p data-youtube-status role="status" class="text-secondary">{% if not video_input.disease %}{% ui "The predicted condition is missing, so recommendations cannot be searched." %}{% elif initial_videos %}{{ initial_videos.notice }}{% else %}<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>{% ui "Finding treatment videos..." %}{% endif %}</p>
+    <div data-youtube-results>{% if initial_videos %}{% include "user/youtube_cached_cards.html" %}{% endif %}</div>
+  </div>
+</section>

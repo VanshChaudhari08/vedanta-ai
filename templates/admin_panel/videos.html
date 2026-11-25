@@ -1,0 +1,51 @@
+{% extends 'base/admin_base.html' %}
+{% block title %}Videos management{% endblock %}
+{% block content %}
+  {% include 'components/page_header.html' with eyebrow='Content' title='Treatment videos' subtitle='Manage educational video links and categories.' action_url='#videoForm' action_label='Add video' %}
+  <div class="card mb-4">
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Disease</th>
+            <th>Category</th>
+            <th>YouTube URL</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for n in '1234'|make_list %}
+            <tr>
+              <td>Plant care guide {{ n }}</td>
+              <td>Tomato early blight</td>
+              <td>{% cycle 'Organic' 'Chemical' 'Fertilizer' 'Prevention' %}</td>
+              <td>
+                <a href="#">youtube.com/watch?v=demo{{ n }}</a>
+              </td>
+              <td>
+                <button class="btn btn-sm btn-light">Edit</button>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <form class="card" id="videoForm">
+    <div class="card-body p-4">
+      <h2 class="h5">Video details</h2>
+      {% include 'components/form_field.html' with id='videoTitle' label='Title' %}
+      {% include 'components/form_field.html' with id='videoUrl' label='YouTube URL' field_type='url' placeholder='https://youtube.com/watch?v=…' %}
+      <div class="row">
+        <div class="col-md-6">
+          {% include 'components/form_field.html' with id='videoDisease' label='Disease' field_type='select' %}
+        </div>
+        <div class="col-md-6">
+          {% include 'components/form_field.html' with id='videoCategory' label='Category' field_type='select' %}
+        </div>
+      </div>
+      <button class="btn btn-vedanta">Save video</button>
+    </div>
+  </form>
+{% endblock %}

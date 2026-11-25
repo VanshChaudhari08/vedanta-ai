@@ -1,0 +1,60 @@
+{% extends 'base/user_base.html' %}
+{% load ui_language %}
+{% load static %}
+{% block title %}Detection result · Vedanta.ai{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/youtube.css' %}?v=2">
+<script src="{% static 'js/youtube.js' %}?v=14" defer></script>
+{% include 'components/page_header.html' with eyebrow='AI Scan Complete' title='Detection Result & Diagnostic Guidance' subtitle='Review leaf health diagnosis, affected area analysis, severity rating, and recommended treatments.' %}
+
+<div id="resultContent" aria-live="polite">
+{% include 'user/result_content.html' %}
+</div>
+<form id="guidanceToken" class="d-none">{% csrf_token %}</form>
+<div id="guidanceRequestError" class="alert alert-warning d-none" role="alert">
+  {% ui "Guidance could not be loaded. Your leaf scan is saved." %}
+  <button class="btn btn-sm btn-outline-dark ms-2" type="button" data-retry-guidance>{% ui "Retry guidance" %}</button>
+</div>
+{{ report_export_url|json_script:"reportExportUrl" }}
+<script src="{% static 'js/report-export.js' %}?v=2" defer></script>
+{{ guidance_url|json_script:"guidanceUrl" }}
+{{ result_data.guidance_source|json_script:"guidanceSource" }}
+<script>
+(function () {
+  const url = JSON.parse(document.getElementById('guidanceUrl').textContent);
+  const source = JSON.parse(document.getElementById('guidanceSource').textContent);
+  const retrySavedGuidance = {% if guidance_auto_retry %}true{% else %}false{% endif %};
+  const content = document.getElementById('resultContent');
+  const error = document.getElementById('guidanceRequestError');
+  let inFlight = false;
+  async function loadGuidance() {
+    if (!url || inFlight) return;
+    inFlight = true;
+    error.classList.add('d-none');
+    document.querySelectorAll('[data-retry-guidance]').forEach(button => { button.disabled = true; });
+    try {
+      const response = await fetch(url, {
+        method: 'POST', credentials: 'same-origin',
+        headers: {'X-CSRFToken': document.querySelector('#guidanceToken input').value}
+      });
+      if (response.status === 202) {
+        window.setTimeout(loadGuidance, 1500);
+        return;
+      }
+      if (!response.ok) throw new Error('Guidance request failed');
+      const data = await response.json();
+      content.innerHTML = data.html;
+    } catch (_) {
+      error.classList.remove('d-none');
+    } finally {
+      inFlight = false;
+      document.querySelectorAll('[data-retry-guidance]').forEach(button => { button.disabled = false; });
+    }
+  }
+  document.addEventListener('click', event => {
+    if (event.target.closest('[data-retry-guidance]')) loadGuidance();
+  });
+  if (source === 'pending' || source === 'loading' || retrySavedGuidance) loadGuidance();
+})();
+</script>
+{% endblock %}

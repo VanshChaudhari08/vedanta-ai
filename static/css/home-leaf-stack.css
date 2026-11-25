@@ -1,0 +1,32 @@
+/* Isolated version of the supplied depth-blur and slide animation. */
+.home-leaf-stack { width: 100%; max-width: 440px; margin-inline: auto; --leaf-stack-size: 361px; --leaf-stack-radius: 22px; }
+.leaf-stack-window { overflow: hidden; overflow: clip; padding: 28px 36px 36px 16px; }
+.leaf-stack-stage { position: relative; width: var(--leaf-stack-size); max-width: 100%; height: auto; aspect-ratio: 1 / 1; margin-inline: auto; cursor: grab; user-select: none; touch-action: pan-y; }
+.leaf-stack-stage:active { cursor: grabbing; }
+.leaf-stack-stage:focus-visible { outline: 3px solid #176b4d; outline-offset: 8px; border-radius: var(--leaf-stack-radius); }
+.leaf-stack-card { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; border-radius: var(--leaf-stack-radius); background: #edf3ee; box-shadow: 0 16px 36px -14px rgba(21, 54, 35, .35), 0 0 0 1px rgba(23, 107, 77, .18); backface-visibility: hidden; will-change: transform, opacity; transition: transform .55s cubic-bezier(.22, 1, .36, 1), opacity .55s cubic-bezier(.22, 1, .36, 1); }
+.leaf-stack-card img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; object-position: center; pointer-events: none; -webkit-user-drag: none; transition: opacity .55s cubic-bezier(.22, 1, .36, 1); }
+.leaf-stack-card .leaf-stack-blur { filter: blur(8px) brightness(.75); transform: scale(1.06); opacity: 0; }
+.leaf-stack-card[data-pos="0"] { z-index: 4; opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(0); }
+.leaf-stack-card[data-pos="1"] { z-index: 3; opacity: .9; transform: translate3d(22px, 8px, 0) scale(.93) rotate(2deg); }
+.leaf-stack-card[data-pos="1"] .leaf-stack-blur { opacity: .7; }
+.leaf-stack-card[data-pos="2"] { z-index: 2; opacity: .65; transform: translate3d(42px, 16px, 0) scale(.86) rotate(4deg); }
+.leaf-stack-card[data-pos="2"] .leaf-stack-blur, .leaf-stack-card[data-pos="3"] .leaf-stack-blur { opacity: 1; }
+.leaf-stack-card[data-pos="3"] { z-index: 1; opacity: 0; transform: translate3d(55px, 22px, 0) scale(.8) rotate(5deg); pointer-events: none; }
+.leaf-stack-card.leaf-stack-exit-left, .leaf-stack-card.leaf-stack-exit-right { z-index: 5; opacity: 0; pointer-events: none; transition: transform .55s cubic-bezier(.25, 1, .5, 1), opacity .45s ease; }
+.leaf-stack-card.leaf-stack-exit-left { transform: translate3d(-135%, 0, 0) rotate(-14deg) scale(.96) !important; }
+.leaf-stack-card.leaf-stack-exit-right { transform: translate3d(135%, 0, 0) rotate(14deg) scale(.96) !important; }
+.leaf-stack-card.leaf-stack-dragging { transition: none !important; }
+.leaf-stack-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 24px 0 16px; }
+.leaf-stack-caption { color: #315d43; font-size: .875rem; font-weight: 600; }
+.leaf-stack-caption [data-stack-count] { margin-left: 8px; color: #6a7d71; font-weight: 400; }
+.leaf-stack-buttons { display: flex; gap: 6px; }
+.leaf-stack-buttons button { display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid #d4e3d8; border-radius: 50%; background: #fff; color: #176b4d; cursor: pointer; }
+.leaf-stack-buttons button:hover { background: #eaf4ed; }
+.leaf-stack-buttons button:focus-visible { outline: 3px solid #82ba96; outline-offset: 2px; }
+.dark-theme .leaf-stack-card { background: #15231a; box-shadow: 0 16px 36px -14px rgba(0, 0, 0, .6), 0 0 0 1px #45634c; }
+.dark-theme .leaf-stack-caption { color: #d2e8d8; }
+.dark-theme .leaf-stack-caption [data-stack-count] { color: #a7c2af; }
+.dark-theme .leaf-stack-buttons button { background: #1a3022; color: #d2e8d8; border-color: #45634c; }
+@media (max-width: 575.98px) { .leaf-stack-window { padding-right: 32px; padding-left: 8px; } .leaf-stack-controls { padding-inline: 8px; } .leaf-stack-buttons button { width: 44px; height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .leaf-stack-card, .leaf-stack-card img { transition: none !important; } .leaf-stack-card .leaf-stack-blur { filter: none; } }

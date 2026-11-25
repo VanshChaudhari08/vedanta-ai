@@ -1,0 +1,129 @@
+{% extends 'base/admin_base.html' %}
+{% block title %}Model performance{% endblock %}
+{% block content %}
+  {% include 'components/page_header.html' with eyebrow='AI quality' title='Performance' subtitle='Compare deployed model metrics and monitor evaluation trends.' %}
+  <div class="row g-3 mb-4">
+    {% for n in '1234'|make_list %}
+      <div class="col-6 col-xl-3">
+        <div class="card">
+          <div class="card-body">
+            <small class="text-secondary">{% cycle 'Accuracy' 'Precision' 'Recall' 'F1 score' %}</small>
+            <div class="stat-value">{% cycle '94.2%' '92.8%' '91.7%' '92.2%' %}</div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  <div class="row g-4">
+    <div class="col-xl-5">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h5">Confusion matrix</h2>
+          <div class="table-responsive">
+            <table class="table table-bordered text-center">
+              <thead>
+                <tr>
+                  <th></th>
+                  <th>Fungal</th>
+                  <th>Bacterial</th>
+                  <th>Healthy</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th>Fungal</th>
+                  <td class="bg-success-subtle">942</td>
+                  <td>31</td>
+                  <td>18</td>
+                </tr>
+                <tr>
+                  <th>Bacterial</th>
+                  <td>27</td>
+                  <td class="bg-success-subtle">884</td>
+                  <td>35</td>
+                </tr>
+                <tr>
+                  <th>Healthy</th>
+                  <td>11</td>
+                  <td>19</td>
+                  <td class="bg-success-subtle">967</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-7">
+      <div class="card">
+        <div class="card-body">
+          <h2 class="h5">Accuracy over time</h2>
+          {% include 'components/chart_line.html' with chart_id='accuracyChart' %}
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-6">
+      <div class="card">
+        <div class="card-body">
+          <h2 class="h5">Loss over time</h2>
+          {% include 'components/chart_line.html' with chart_id='lossChart' %}
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-6">
+      <div class="card">
+        <div class="card-body">
+          <h2 class="h5">Model comparison</h2>
+          <div class="chart-wrap">
+            <canvas id="modelChart">
+            </canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+{% block scripts %}
+  <script>
+      const opts = {
+          responsive: true,
+          maintainAspectRatio: false
+      };
+      new Chart(document.getElementById('accuracyChart'), {
+          type: 'line',
+          data: {
+              labels: ['v1', 'v1.5', 'v2', 'v2.5', 'v3'],
+              datasets: [{
+                  label: 'Accuracy',
+                  data: [82, 86, 89, 92, 94.2],
+                  borderColor: '#176b4d'
+              }]
+          },
+          options: opts
+      });
+      new Chart(document.getElementById('lossChart'), {
+          type: 'line',
+          data: {
+              labels: ['v1', 'v1.5', 'v2', 'v2.5', 'v3'],
+              datasets: [{
+                  label: 'Loss',
+                  data: [.48, .38, .3, .22, .16],
+                  borderColor: '#d8833c'
+              }]
+          },
+          options: opts
+      });
+      new Chart(document.getElementById('modelChart'), {
+          type: 'bar',
+          data: {
+              labels: ['Classifier', 'Field', 'Detector'],
+              datasets: [{
+                  label: 'F1 score',
+                  data: [92.2, 88.4, 90.1],
+                  backgroundColor: '#2f956d'
+              }]
+          },
+          options: opts
+      });
+  </script>
+{% endblock %}

@@ -1,0 +1,153 @@
+{% load ui_language %}
+{% if private_scan %}<div class="alert alert-info" role="status">{% ui "Private scan: nothing is saved. This result is available only on this page." %}</div>{% endif %}
+{% if result_data.translation_notice %}<p class="alert alert-warning">{{ result_data.translation_notice|ui }}</p>{% endif %}
+{% if result_data.guidance_source == 'pending' or result_data.guidance_source == 'loading' %}
+<div class="alert alert-info" role="status" data-guidance-pending><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>{% ui "Your leaf scan is ready. Loading scientific name and care guidance..." %}</div>
+{% endif %}
+{% if result_data.guidance_source == 'unavailable' %}
+{% if guidance_auto_retry %}
+<div class="alert alert-info" role="status"><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>{% ui "Your saved diagnosis is ready. Retrying care guidance..." %}</div>
+{% else %}
+<div class="alert alert-warning" role="alert">
+  {% ui "Care guidance is currently unavailable. Your diagnosis is still available." %}
+  {% if result_data.images_retained != False and result_data.guidance_retry_available != False %}<button class="btn btn-sm btn-outline-dark ms-2" type="button" data-retry-guidance>{% ui "Retry guidance" %}</button>{% elif result_data.guidance_error == 'image_unavailable' %}<span class="d-block mt-1">{% ui "The original image is no longer available. Scan the leaf again to generate care guidance." %}</span>{% endif %}
+</div>
+{% endif %}
+{% endif %}
+<div class="card overflow-hidden mb-4 border-0 shadow-sm">
+  <div class="row g-0">
+    <div class="col-lg-5 position-relative bg-dark text-center d-flex align-items-center justify-content-center p-2">
+      {% if result_data.annotated_image_path %}<img class="w-100 rounded-3" style="max-height:420px; object-fit:contain;"
+        src="{{ result_data.annotated_image_path }}"
+        alt="Annotated leaf diagnosis result">{% else %}<p class="text-white p-4">{% if private_scan %}{% ui "Image preview unavailable. This private scan has not been saved." %}{% else %}{% ui "Image not retained. Your diagnosis and guidance are saved." %}{% endif %}</p>{% endif %}
+      {% if result_data.annotated_image_path %}<div class="position-absolute bottom-0 start-0 m-3 badge bg-dark bg-opacity-75 text-white border border-secondary">
+        <i class="bi bi-bounding-box-circles me-1"></i> {% ui "Bounding Box Annotated" %}
+      </div>{% endif %}
+    </div>
+    <div class="col-lg-7">
+      <div class="card-body p-4 p-lg-5">
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <span class="badge {% if result_data.severity == 'Critical' %}bg-danger{% elif result_data.severity == 'High' %}bg-warning text-dark{% elif result_data.severity == 'Healthy' %}bg-success{% else %}bg-primary{% endif %} px-3 py-2 fs-6">
+            {{ result_data.severity|default:"Unknown"|ui }} {% ui "Severity" %}
+          </span>
+          <span class="badge bg-soft text-vedanta px-3 py-2 fs-6">{{ result_data.category|default:"Guidance unavailable"|ui }}</span>
+          <span class="badge bg-light text-dark border px-3 py-2 fs-6">{% ui "Species:" %} {{ result_data.species|default:"Crop"|ui }}</span>
+        </div>
+        <p class="text-secondary mb-1 fw-semibold">{% ui "Diagnosed Condition" %}</p>
+        <h1 class="display-6 fw-bold text-dark mb-1">{{ result_data.display_disease_name|default:result_data.disease_name|default:"Inconclusive" }}</h1>
+        <p class="fst-italic text-muted mb-1">{% ui "Scientific Name:" %} {{ result_data.scientific_name|default:"Unconfirmed" }}</p>
+        <p class="small text-muted mb-4">{% ui "Based on the predicted condition; not confirmed by laboratory testing." %}</p>
+
+        <div class="d-flex justify-content-between mt-3 mb-1">
+          <strong class="text-secondary">{% ui "Prediction Confidence" %}</strong>
+          <strong class="text-success fs-5">{{ result_data.confidence_score|default_if_none:"0" }}%</strong>
+        </div>
+        <div class="progress mb-2" style="height:12px;" role="progressbar" aria-valuenow="{{ result_data.confidence_score|default_if_none:'0' }}" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-bar bg-vedanta progress-bar-striped progress-bar-animated" style="width:{{ result_data.confidence_score|default_if_none:'0' }}%"></div>
+        </div>
+        <div class="result-summary-meta d-flex justify-content-between small text-muted mb-3">
+          <span>{% ui "Estimated Leaf Affected Area:" %} <strong>{{ result_data.affected_percentage|default_if_none:"0" }}%</strong></span>
+          <span>{% ui "Model:" %} <strong>{{ result_data.model_name|default:"Vedanta AI Vision" }}</strong></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if not admin_inspection %}
+<div class="card mb-4 border-0 shadow-sm">
+  <div class="card-header bg-white pt-3 border-bottom">
+    <ul class="nav nav-tabs card-header-tabs flex-nowrap overflow-x-auto" role="tablist">
+      <li class="nav-item">
+        <button class="nav-link active fw-semibold" data-bs-toggle="tab" data-bs-target="#infoSymptoms">
+          <i class="bi bi-eye me-1"></i> {% ui "Symptoms" %}
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#infoOrganic">
+          <i class="bi bi-flower1 me-1"></i> {% ui "Organic Treatment" %}
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#infoChemical">
+          <i class="bi bi-capsule me-1"></i> {% ui "Chemical Treatment" %}
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#infoFertilizer">
+          <i class="bi bi-droplet-half me-1"></i> {% ui "Fertilizer & Nutrition" %}
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#infoPrevention">
+          <i class="bi bi-shield-plus me-1"></i> {% ui "Prevention Checklist" %}
+        </button>
+      </li>
+    </ul>
+  </div>
+  <div class="card-body p-4 tab-content">
+    <section class="tab-pane fade show active" id="infoSymptoms">
+      <h2 class="h5 fw-bold mb-3"><i class="bi bi-search text-vedanta me-2"></i>{% ui "Observed Symptoms & Causes" %}</h2>
+      <ul class="text-secondary leading-relaxed">
+        {% for symptom in result_data.symptoms %}
+        <li class="mb-2">{{ symptom }}</li>
+        {% empty %}
+        <li>{% if result_data.guidance_source == 'pending' or result_data.guidance_source == 'loading' %}{% ui "Loading guidance..." %}{% elif result_data.guidance_source == 'groq_vision' or result_data.guidance_source == 'gemini_vision' %}{% ui "No specific symptoms identified in this image." %}{% else %}{% ui "Guidance unavailable. Please retry image analysis." %}{% endif %}</li>
+        {% endfor %}
+      </ul>
+      {% if result_data.causes %}
+      <h3 class="h6">{% ui "Possible Causes" %}</h3>
+      <ul>{% for cause in result_data.causes %}<li>{{ cause }}</li>{% endfor %}</ul>
+      {% endif %}
+    </section>
+
+    <section class="tab-pane fade" id="infoOrganic">
+      <h2 class="h5 fw-bold mb-3"><i class="bi bi-flower1 text-success me-2"></i>{% ui "Organic & Biological Remedies" %}</h2>
+      <p class="text-secondary leading-relaxed">{% if result_data.guidance_source == 'pending' or result_data.guidance_source == 'loading' %}{% ui "Loading guidance..." %}{% else %}{{ result_data.organic_treatment|default:"Guidance unavailable. Please retry image analysis." }}{% endif %}</p>
+    </section>
+
+    <section class="tab-pane fade" id="infoChemical">
+      <h2 class="h5 fw-bold mb-3"><i class="bi bi-capsule text-warning me-2"></i>{% ui "Chemical Treatment" %}</h2>
+      <p class="text-secondary leading-relaxed">{% if result_data.guidance_source == 'pending' or result_data.guidance_source == 'loading' %}{% ui "Loading guidance..." %}{% else %}{{ result_data.chemical_treatment|default:"Guidance unavailable. Please retry image analysis." }}{% endif %}</p>
+    </section>
+
+    <section class="tab-pane fade" id="infoFertilizer">
+      <h2 class="h5 fw-bold mb-3"><i class="bi bi-droplet-half text-info me-2"></i>{% ui "Fertilizer & Soil Nutrition" %}</h2>
+      <p class="text-secondary leading-relaxed">{% if result_data.guidance_source == 'pending' or result_data.guidance_source == 'loading' %}{% ui "Loading guidance..." %}{% else %}{{ result_data.fertilizer|default:"Guidance unavailable. Please retry image analysis." }}{% endif %}</p>
+    </section>
+
+    <section class="tab-pane fade" id="infoPrevention">
+      <h2 class="h5 fw-bold mb-3"><i class="bi bi-shield-plus text-primary me-2"></i>{% ui "Long-Term Prevention Checklist" %}</h2>
+      <ul class="text-secondary">
+        {% for prev in result_data.prevention %}
+        <li class="mb-2">{{ prev }}</li>
+        {% empty %}
+        <li>{% if result_data.guidance_source == 'pending' or result_data.guidance_source == 'loading' %}{% ui "Loading guidance..." %}{% elif result_data.guidance_source == 'groq_vision' or result_data.guidance_source == 'gemini_vision' %}{% ui "No specific prevention steps provided for this image." %}{% else %}{% ui "Guidance unavailable. Please retry image analysis." %}{% endif %}</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+</div>
+
+{% if result_data.application_guide %}
+<section class="card card-body mb-4"><h2 class="h5">{% ui "Application Guide" %}</h2><p>{{ result_data.application_guide|linebreaksbr }}</p></section>
+{% endif %}
+{% if not private_scan %}{% include "user/youtube_section.html" %}{% endif %}
+{% endif %}
+
+{% if admin_inspection %}
+<div class="d-flex flex-wrap gap-2 mb-4 no-print"><a class="btn btn-vedanta" href="{% url 'admin_history' %}">{% ui "Back to detection history" %}</a><a class="btn btn-outline-secondary" href="{% url 'admin_reports' %}">{% ui "Reports" %}</a>{% if admin_report %}<button class="btn btn-light" type="button" data-diagnostic-export="print">{% ui "Print Result" %}</button><button class="btn btn-light" type="button" data-diagnostic-export="pdf">{% ui "Download PDF" %}</button>{% endif %}</div>
+{% else %}
+<div class="d-flex flex-wrap gap-2 mb-4 no-print">
+  {% if not private_scan %}<a class="btn btn-vedanta" href="/user/history/">
+    <i class="bi bi-clock-history me-1"></i> {% ui "View Scan History" %}
+  </a>{% endif %}
+  <a class="btn btn-outline-secondary" href="/user/detect/">
+    <i class="bi bi-plus-lg me-1"></i> {% ui "Scan Another Plant" %}
+  </a>
+  {% if not private_scan %}<button class="btn btn-light" data-diagnostic-export="print">
+    <i class="bi bi-printer me-1"></i> {% ui "Print Result" %}
+  </button>
+  <button class="btn btn-light" type="button" data-diagnostic-export="pdf">{% ui "Download PDF" %}</button>{% endif %}
+</div>
+{% endif %}

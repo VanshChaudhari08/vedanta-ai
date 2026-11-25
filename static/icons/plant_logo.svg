@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">VedantaAI infected leaf detection logo</title>
+  <desc id="desc">A green plant with one diseased top leaf highlighted by a computer vision annotation frame.</desc>
+
+  <defs>
+    <linearGradient id="healthyLeaf" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#84cc16"/>
+      <stop offset="50%" stop-color="#22a447"/>
+      <stop offset="100%" stop-color="#065f46"/>
+    </linearGradient>
+
+    <linearGradient id="infectedLeaf" x1="0%" y1="10%" x2="100%" y2="90%">
+      <stop offset="0%" stop-color="#65a30d"/>
+      <stop offset="48%" stop-color="#16a34a"/>
+      <stop offset="72%" stop-color="#d4b106"/>
+      <stop offset="100%" stop-color="#8a5a12"/>
+    </linearGradient>
+
+    <linearGradient id="frameGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#047857"/>
+      <stop offset="55%" stop-color="#22c55e"/>
+      <stop offset="100%" stop-color="#84cc16"/>
+    </linearGradient>
+
+    <clipPath id="topLeafClip">
+      <path d="M508 456
+               C480 367 517 256 610 188
+               C672 143 735 130 790 118
+               C786 196 789 281 752 350
+               C712 426 632 469 508 456Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Transparent background -->
+
+  <!-- Ground -->
+  <path d="M285 862
+           C405 818 618 814 744 864
+           C612 841 412 840 285 862Z"
+        fill="#064e3b"/>
+
+  <!-- Stem -->
+  <path d="M487 823
+           C472 741 472 654 492 570
+           C512 486 551 409 607 341
+           C555 430 527 522 516 611
+           C507 694 514 765 529 823Z"
+        fill="#065f46"/>
+
+  <!-- Branches -->
+  <path d="M497 667 C452 597 410 535 356 482"
+        fill="none" stroke="#06633f" stroke-width="20" stroke-linecap="round"/>
+  <path d="M506 757 C461 701 422 672 368 657"
+        fill="none" stroke="#06633f" stroke-width="17" stroke-linecap="round"/>
+  <path d="M513 700 C567 640 618 601 691 571"
+        fill="none" stroke="#06633f" stroke-width="19" stroke-linecap="round"/>
+
+  <!-- Detected infected top leaf -->
+  <path d="M508 456
+           C480 367 517 256 610 188
+           C672 143 735 130 790 118
+           C786 196 789 281 752 350
+           C712 426 632 469 508 456Z"
+        fill="url(#infectedLeaf)"/>
+
+  <!-- Infection discoloration -->
+  <g clip-path="url(#topLeafClip)">
+    <path d="M653 173
+             C705 147 760 137 801 131
+             L795 331
+             C754 317 721 289 696 251
+             C676 221 663 194 653 173Z"
+          fill="#d9b314" opacity="0.88"/>
+
+    <g fill="#5b3518">
+      <circle cx="726" cy="176" r="17"/>
+      <circle cx="760" cy="158" r="12"/>
+      <circle cx="744" cy="219" r="20"/>
+      <circle cx="697" cy="240" r="10"/>
+      <circle cx="771" cy="270" r="16"/>
+      <circle cx="721" cy="294" r="13"/>
+      <circle cx="752" cy="325" r="18"/>
+      <circle cx="682" cy="199" r="8"/>
+      <circle cx="691" cy="326" r="9"/>
+    </g>
+
+    <g fill="#7c4a22" opacity="0.9">
+      <circle cx="715" cy="150" r="6"/>
+      <circle cx="782" cy="191" r="7"/>
+      <circle cx="728" cy="254" r="6"/>
+      <circle cx="676" cy="276" r="5"/>
+      <circle cx="768" cy="305" r="6"/>
+      <circle cx="705" cy="352" r="7"/>
+    </g>
+  </g>
+
+  <!-- Top leaf veins -->
+  <path d="M511 455 C565 374 627 297 750 153"
+        fill="none" stroke="#f8fafc" stroke-width="11" stroke-linecap="round"/>
+  <path d="M575 368 C570 324 579 286 597 249"
+        fill="none" stroke="#f8fafc" stroke-width="8" stroke-linecap="round"/>
+  <path d="M620 315 C657 305 688 289 713 267"
+        fill="none" stroke="#f8fafc" stroke-width="8" stroke-linecap="round"/>
+  <path d="M545 414 C591 407 635 390 678 361"
+        fill="none" stroke="#f8fafc" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- Healthy upper-left leaf -->
+  <path d="M449 589
+           C384 589 328 556 300 503
+           C275 455 271 397 272 348
+           C323 374 384 389 419 433
+           C449 472 463 526 449 589Z"
+        fill="url(#healthyLeaf)"/>
+  <path d="M446 582 C416 525 381 475 326 416"
+        fill="none" stroke="#f8fafc" stroke-width="10" stroke-linecap="round"/>
+
+  <!-- Healthy lower-left leaf -->
+  <path d="M436 738
+           C388 744 343 721 318 684
+           C303 662 291 637 283 617
+           C326 602 373 606 405 631
+           C433 652 445 694 436 738Z"
+        fill="url(#healthyLeaf)"/>
+  <path d="M430 732 C398 692 365 665 326 644"
+        fill="none" stroke="#f8fafc" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- Healthy right leaf -->
+  <path d="M567 667
+           C592 603 649 559 717 554
+           C762 551 803 561 835 578
+           C790 618 759 655 708 677
+           C660 697 609 691 567 667Z"
+        fill="url(#healthyLeaf)"/>
+  <path d="M575 664 C626 624 680 594 758 581"
+        fill="none" stroke="#f8fafc" stroke-width="9" stroke-linecap="round"/>
+
+  <!-- Annotation frame around only the infected leaf -->
+  <g fill="none"
+     stroke="url(#frameGradient)"
+     stroke-width="15"
+     stroke-linecap="round"
+     stroke-linejoin="round">
+    <path d="M456 208 V130 H536"/>
+    <path d="M738 130 H816 V208"/>
+    <path d="M456 391 V469 H536"/>
+    <path d="M738 469 H816 V391"/>
+  </g>
+</svg>
+

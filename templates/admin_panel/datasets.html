@@ -1,0 +1,32 @@
+{% extends 'base/admin_base.html' %}
+{% block title %}Datasets information{% endblock %}
+{% block content %}
+  {% include 'components/page_header.html' with eyebrow='AI system' title='Datasets information' subtitle='Read-only provenance and dataset scope. Upload and management controls are intentionally absent.' %}
+  <div class="row g-4">
+    {% for n in '123'|make_list %}
+      <div class="col-lg-4">
+        <article class="card h-100">
+          <div class="card-body p-4">
+            <span class="badge bg-soft text-vedanta mb-3">Documented source</span>
+            <h2 class="h4">{% cycle 'New Plant Diseases Dataset' 'PlantDoc Classification' 'PlantDoc Detection' %}</h2>
+            <p class="text-secondary">Representative plant health imagery used for research and evaluation.</p>
+            <dl class="row mb-0">
+              <dt class="col-7">Images</dt>
+              <dd class="col-5 text-end">
+                {% cycle '87,000' '2,598' '2,569' %}
+              </dd>
+              <dt class="col-7">Classes</dt>
+              <dd class="col-5 text-end">
+                {% cycle '38' '27' '30' %}
+              </dd>
+              <dt class="col-7">Task</dt>
+              <dd class="col-5 text-end">
+                {% cycle 'Classification' 'Classification' 'Detection' %}
+              </dd>
+            </dl>
+          </div>
+        </article>
+      </div>
+    {% endfor %}
+  </div>
+{% endblock %}

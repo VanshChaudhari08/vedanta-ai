@@ -1,0 +1,207 @@
+{% extends 'base/user_base.html' %}
+{% load ui_language %}
+{% load static %}
+{% block title %}Detection history · Vedanta.ai{% endblock %}
+{% block content %}
+  {% include 'components/page_header.html' with eyebrow='Your records' title='Detection history' subtitle='Review, filter by calendar date, and export your plant leaf scans.' %}
+  
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags|default:'success' }} alert-dismissible fade show border-0 shadow-sm mb-4" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>
+        {{ message|ui }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{% ui "Close" %}"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  {% if date_error %}<div class="alert alert-danger" role="alert">{{ date_error|ui }}</div>{% endif %}
+  <form method="get" action="/user/history/" class="card mb-4 border-0 shadow-sm">
+    <div class="card-body">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-3">
+          <label class="form-label fw-semibold" for="fromDate"><i class="bi bi-calendar-event me-1"></i> {% ui "From Date" %}</label>
+          <input class="form-control" type="date" id="fromDate" name="from_date" value="{{ from_date }}">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-semibold" for="toDate"><i class="bi bi-calendar-check me-1"></i> {% ui "To Date" %}</label>
+          <input class="form-control" type="date" id="toDate" name="to_date" value="{{ to_date }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold" for="q"><i class="bi bi-search me-1"></i> {% ui "Search Disease" %}</label>
+          <input class="form-control" type="text" id="q" name="q" value="{{ query }}" placeholder="{% ui "Search by disease or crop name..." %}">
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+          <button class="btn btn-vedanta w-100" type="submit">
+            <i class="bi bi-funnel"></i> {% ui "Filter" %}
+          </button>
+          {% if from_date or to_date or query %}
+            <a class="btn btn-outline-secondary" href="/user/history/" title="{% ui "Reset Filters" %}"><i class="bi bi-arrow-counterclockwise"></i></a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <div class="card mb-4 border-0 shadow-sm">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+      <h2 class="h5 fw-bold mb-0 text-dark">
+        <i class="bi bi-clock-history text-vedanta me-2"></i>{% ui "Scan History Records" %}
+      </h2>
+      {% if sessions %}
+        <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#clearAllModal">
+          <i class="bi bi-trash3 me-1"></i> {% ui "Clear All History" %}
+        </button>
+      {% endif %}
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0" id="scanHistoryTable">
+        <thead class="table-light">
+          <tr>
+            <th>{% ui "Scan Thumbnail" %}</th>
+            <th>{% ui "Diagnosed Condition" %}</th>
+            <th>{% ui "Date & Time" %}</th>
+            <th>{% ui "AI Confidence" %}</th>
+            <th>{% ui "Severity" %}</th>
+            <th class="text-end">{% ui "Actions" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for session in sessions %}
+            <tr>
+              <td data-field="thumbnail" data-label="{% ui "Scan Thumbnail" %}">
+                <img src="{{ session.image_path|default:'/static/images/leaf-placeholder.svg' }}" 
+                     alt="Scan thumbnail" 
+                     class="rounded-3 border" 
+                     style="width:54px; height:54px; object-fit:cover;">
+              </td>
+              <td data-field="condition" data-label="{% ui "Diagnosed Condition" %}">
+                <strong class="d-block text-dark">{{ session.result.disease.disease_name|default:"Plant Disease Scan"|disease_label }}</strong>
+                <small class="text-muted">{{ session.result.disease.species.common_name|default:"Crop"|ui }}</small>
+              </td>
+              <td data-field="date" data-label="{% ui "Date & Time" %}">{{ session.created_at|date:"d M Y, H:i" }}</td>
+              <td data-field="confidence" data-label="{% ui "AI Confidence" %}">
+                <span class="fw-bold text-success">{{ session.result.confidence_score|default:"92.0"|floatformat:1 }}%</span>
+              </td>
+              <td data-field="severity" data-label="{% ui "Severity" %}">
+                <span class="badge {% if session.result.severity == 'Critical' %}bg-danger{% elif session.result.severity == 'High' %}bg-warning text-dark{% else %}bg-success{% endif %}">
+                  {{ session.result.severity|default:"Unknown"|ui }}
+                </span>
+              </td>
+              <td class="text-end" data-field="actions" data-label="{% ui "Actions" %}">
+                <div class="history-actions d-inline-flex gap-1">
+                  <a class="btn btn-sm btn-vedanta" href="/user/result/?session_id={{ session.id }}">
+                    <i class="bi bi-eye me-1"></i> {% ui "View Result" %}
+                  </a>
+                  <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{ session.id }}" title="Delete History Record">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="6" class="text-center py-5 text-secondary">
+                <i class="bi bi-inbox fs-1 d-block mb-2 text-muted"></i>
+                {% ui "No scan history records found matching your date or search filters." %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {# Keep dialogs outside the horizontally scrolling table to prevent clipping. #}
+  {% for session in sessions %}
+    <div class="modal fade scan-delete-modal" id="deleteModal{{ session.id }}" tabindex="-1" aria-labelledby="deleteModalLabel{{ session.id }}" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered scan-delete-modal-dialog">
+        <div class="modal-content border-0 shadow">
+          <div class="modal-header border-0 pb-0">
+            <h5 class="modal-title fw-bold text-dark" id="deleteModalLabel{{ session.id }}">
+              <i class="bi bi-exclamation-triangle-fill text-danger me-2"></i> {% ui "Confirm Delete" %}
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% ui "Close" %}"></button>
+          </div>
+          <div class="modal-body py-3 text-start text-secondary">
+            <p class="mb-2">{% ui "Are you sure you want to delete this scan history record for" %} <strong>"{{ session.result.disease.disease_name|default:'Plant Disease Scan'|disease_label }}"</strong>?</p>
+            <div class="alert alert-warning border-0 small mb-0">
+              <i class="bi bi-info-circle me-1"></i> {% ui "This action cannot be undone." %}
+            </div>
+          </div>
+          <div class="modal-footer border-0 pt-0">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">{% ui "Cancel" %}</button>
+            <form method="post" action="/user/history/{{ session.id }}/delete/" class="d-inline">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-danger fw-semibold">
+                <i class="bi bi-trash me-1"></i> {% ui "Delete Record" %}
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+
+  <!-- Clear All History Confirmation Modal -->
+  <div class="modal fade" id="clearAllModal" tabindex="-1" aria-labelledby="clearAllModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header border-0 pb-0">
+          <h5 class="modal-title fw-bold text-dark" id="clearAllModalLabel">
+            <i class="bi bi-exclamation-triangle-fill text-danger me-2"></i> {% ui "Clear All Scan History" %}
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% ui "Close" %}"></button>
+        </div>
+        <div class="modal-body py-3 text-start text-secondary">
+          <p class="mb-2">{% ui "Are you sure you want to" %} <strong>{% ui "delete all scan history records" %}</strong> {% ui "from your account?" %}</p>
+          <div class="alert alert-danger border-0 small mb-0">
+            <i class="bi bi-info-circle me-1"></i> {% ui "Warning: This will permanently erase all past plant leaf scan records from the database." %}
+          </div>
+        </div>
+        <div class="modal-footer border-0 pt-0">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">{% ui "Cancel" %}</button>
+          <form method="post" action="/user/history/clear-all/" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger fw-semibold">
+              <i class="bi bi-trash3 me-1"></i> {% ui "Yes, Clear All History" %}
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  <style>
+    #scanHistoryTable .history-actions { flex-wrap: nowrap; align-items: center; }
+    #scanHistoryTable .history-actions > .btn {
+      flex: 0 0 auto;
+      white-space: normal;
+      overflow-wrap: normal;
+      word-break: normal;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+    }
+    @media (min-width: 768px) {
+      .table-responsive #scanHistoryTable { table-layout: auto; min-width: 880px; width: 100%; }
+      #scanHistoryTable td[data-field="actions"] { width: 1%; white-space: nowrap; }
+      #scanHistoryTable td[data-field="date"] { min-width: 10rem; white-space: nowrap; }
+      #scanHistoryTable td[data-field="condition"] { min-width: 13rem; }
+      #scanHistoryTable td[data-field="confidence"],
+      #scanHistoryTable td[data-field="severity"] { white-space: nowrap; }
+    }
+  </style>
+  <style>
+    .scan-delete-modal .modal-dialog { width: min(32rem, calc(100% - 1.5rem)); max-width: calc(100% - 1.5rem); }
+    .scan-delete-modal .modal-content, .scan-delete-modal .modal-header,
+    .scan-delete-modal .modal-title, .scan-delete-modal .modal-body,
+    .scan-delete-modal .modal-body p, .scan-delete-modal .modal-body strong {
+      min-width: 0;
+      max-width: 100%;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  </style>
+{% endblock %}

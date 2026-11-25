@@ -1,0 +1,10 @@
+﻿{% extends 'base/admin_base.html' %}{% load static ui_language %}
+{% block title %}Scan inspection · Vedanta.ai{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/youtube.css' %}?v=2">
+{% include 'components/page_header.html' with eyebrow='Administration' title='Scan inspection' subtitle='Review the saved prediction, annotated image, guidance, and recommendations.' %}
+<div id="resultContent">{% include 'user/result_content.html' %}</div>
+<form id="guidanceToken" class="d-none">{% csrf_token %}</form>
+{{ report_export_url|json_script:'reportExportUrl' }}
+<script src="{% static 'js/youtube.js' %}?v=14" defer></script><script src="{% static 'js/report-export.js' %}?v=2" defer></script>
+{% endblock %}
