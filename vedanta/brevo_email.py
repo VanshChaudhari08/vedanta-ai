@@ -21,6 +21,34 @@ def address(value):
     return {'email': email, **({'name': name} if name else {})}
 
 
+def rejection_reason(error):
+    """Classify provider feedback without logging its potentially private text."""
+    try:
+        details = json.loads(error.read(16384))
+        if not isinstance(details, dict):
+            return 'Unclassified provider rejection'
+        message = str(details.get('message', '')).lower()
+        code = details.get('code')
+        if code == 'account_under_validation' or 'not activated' in message or 'not yet activated' in message:
+            return 'Transactional sending requires Brevo account activation'
+        if 'sender' in message:
+            return 'Sender rejected; check DEFAULT_FROM_EMAIL and Brevo sender verification'
+        if 'attachment' in message or 'file extension' in message:
+            return 'Attachment format rejected'
+        if 'ip' in message and ('unauthor' in message or 'unrecogn' in message):
+            return 'Sending server IP is not authorized in Brevo'
+        reasons = {
+            'invalid_parameter': 'Invalid email request parameter',
+            'missing_parameter': 'Required email request parameter missing',
+            'permission_denied': 'Brevo account or API key lacks sending permission',
+            'unauthorized': 'Brevo authentication or authorization rejected',
+            'not_enough_credits': 'Brevo sending allowance unavailable',
+        }
+        return reasons.get(code, 'Unclassified provider rejection')
+    except (ValueError, TypeError, OSError):
+        return 'Provider rejection details unavailable'
+
+
 class EmailBackend(BaseEmailBackend):
     def send_messages(self, email_messages):
         sent = 0
@@ -72,8 +100,11 @@ class EmailBackend(BaseEmailBackend):
                             raise BrevoDeliveryError('Brevo did not accept the email.')
                 except HTTPError as error:
                     status = error.code
-                    error.close()
-                    raise BrevoDeliveryError(f'Brevo rejected the email (HTTP {status}).') from None
+                    try:
+                        reason = rejection_reason(error)
+                    finally:
+                        error.close()
+                    raise BrevoDeliveryError(f'Brevo rejected the email (HTTP {status}). {reason}.') from None
                 except (URLError, TimeoutError, OSError):
                     raise BrevoDeliveryError('Brevo HTTPS connection failed.') from None
                 sent += 1

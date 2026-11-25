@@ -1,4 +1,5 @@
 import json
+from io import BytesIO
 from email.mime.image import MIMEImage
 from unittest.mock import patch
 from urllib.error import HTTPError, URLError
@@ -49,6 +50,17 @@ class BrevoEmailTests(SimpleTestCase):
         with self.assertRaisesMessage(BrevoDeliveryError, 'HTTPS connection failed'):
             EmailBackend().send_messages([self.mail()])
         self.assertEqual(EmailBackend(fail_silently=True).send_messages([self.mail()]), 0)
+
+    @patch('vedanta.brevo_email.urlopen')
+    def test_sender_rejection_is_classified_without_private_data(self, urlopen):
+        body = json.dumps({'code': 'invalid_parameter',
+            'message': 'sender private@example.com is invalid; secret OTP 123456'}).encode()
+        urlopen.side_effect = HTTPError('https://api.brevo.com', 400, 'bad request', {}, BytesIO(body))
+        with self.assertLogs('vedanta.brevo_email', level='ERROR') as logs:
+            with self.assertRaisesMessage(BrevoDeliveryError, 'Sender rejected'):
+                EmailBackend().send_messages([self.mail()])
+        self.assertNotIn('private@example.com', logs.output[0])
+        self.assertNotIn('123456', logs.output[0])
 
     @override_settings(BREVO_API_KEY='')
     @patch('vedanta.brevo_email.urlopen')
