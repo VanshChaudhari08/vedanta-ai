@@ -1,0 +1,13 @@
+# Shared application dependencies; inference backends are selected separately.
+Django>=5.1,<6.0
+reportlab[shaping]>=5.0,<6.0
+PyMuPDF>=1.26,<2.0
+resvg-py>=0.2,<1.0
+cryptography>=44,<47
+bcrypt>=4,<6
+numpy>=1.26,<3
+psutil>=5.9,<8
+psycopg2-binary>=2.9,<3
+dj-database-url>=2.2,<4
+whitenoise>=6.8,<7
+gunicorn>=23,<26; sys_platform != "win32"

@@ -21,3 +21,9 @@ services:
         value: "1"
       - key: TRUST_HTTPS_PROXY
         value: "1"
+      - key: VEDANTA_INFERENCE_BACKEND
+        value: onnx
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"

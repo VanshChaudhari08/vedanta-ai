@@ -5,6 +5,7 @@
 .private/
 .pdf-tools/
 .vscode/
+Ultralytics/
 static/uploads/
 *.key
 *.pem

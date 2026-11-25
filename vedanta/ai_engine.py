@@ -12,7 +12,11 @@ from urllib.parse import quote
 import cv2
 import numpy as np
 from pathlib import Path
-from ultralytics import YOLO
+
+def YOLO(path):
+    # Import PyTorch only when the legacy backend is actually selected.
+    from ultralytics import YOLO as UltralyticsYOLO
+    return UltralyticsYOLO(path)
 
 # BASE PATHS
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -76,6 +80,19 @@ def get_all_ai_models():
     global _LOADED_MODELS_CACHE
     if _LOADED_MODELS_CACHE is not None and len(_LOADED_MODELS_CACHE) > 0:
         return _LOADED_MODELS_CACHE
+
+    default_backend = 'onnx' if os.environ.get('RENDER_EXTERNAL_HOSTNAME') else 'pytorch'
+    backend = os.environ.get('VEDANTA_INFERENCE_BACKEND', default_backend).lower()
+    if backend == 'onnx':
+        from .onnx_detector import ONNXDetector
+        path = MODELS_DIR / 'plant_disease_best.onnx'
+        detector = ONNXDetector(path)
+        _LOADED_MODELS_CACHE = [{'name': 'plant_disease_best',
+            'path': str(MODELS_DIR / 'plant_disease_best.pt'),
+            'model': detector, 'color': get_color(0)}]
+        return _LOADED_MODELS_CACHE
+    if backend != 'pytorch':
+        raise ValueError('VEDANTA_INFERENCE_BACKEND must be pytorch or onnx.')
 
     model_paths = discover_model_files()
     model_paths.sort(key=lambda path: Path(path).name != "plant_disease_best.pt")
@@ -683,6 +700,9 @@ def analyze_plant_leaf_image(image_input_path, target_crop=None, include_guidanc
                         "bbox": [x1, y1, x2, y2]
                     })
         except Exception as e:
+            if getattr(model, 'backend', None) == 'onnx':
+                # A runtime failure must not be presented as an inconclusive scan.
+                raise
             print(f"--> [Inference Error] Model '{model_name}' failed: {e}")
 
     # Generic disease labels such as "Bacterial Spot" do not identify a crop.

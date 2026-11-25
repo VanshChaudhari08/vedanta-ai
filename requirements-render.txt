@@ -1,5 +1,5 @@
-# CPU-only PyTorch avoids installing large CUDA packages on Render.
---extra-index-url https://download.pytorch.org/whl/cpu
-torch==2.14.0+cpu
-torchvision==0.29.0+cpu
--r requirements.txt
+# Render uses ONNX directly; do not include requirements.txt (PyTorch).
+-r requirements-common.txt
+onnxruntime==1.32.0
+opencv-python-headless>=4.10,<5
+Pillow>=10,<14
