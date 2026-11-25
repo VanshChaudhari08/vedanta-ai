@@ -190,14 +190,15 @@ LOCALE_PATHS = [BASE_DIR / 'locale']
 REPORT_PDF_FONT = os.environ.get("REPORT_PDF_FONT", "")
 
 # Password-reset email credentials remain on the server.
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND', 'django.core.mail.backends.smtp.EmailBackend')
+BREVO_API_KEY = os.environ.get('BREVO_API_KEY', '').strip()
 EMAIL_HOST = os.environ.get('SMTP_HOST','smtp.gmail.com')
 EMAIL_PORT = int(os.environ.get('SMTP_PORT','465'))
 EMAIL_USE_SSL = EMAIL_PORT == 465
 EMAIL_USE_TLS = not EMAIL_USE_SSL
 EMAIL_HOST_USER = os.environ.get('SMTP_USER','')
 EMAIL_HOST_PASSWORD = os.environ.get('SMTP_PASS',os.environ.get('SMTP_APP_PASSWORD','')).replace(' ','')
-DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER)
 EMAIL_TIMEOUT = 15
 PASSWORD_RESET_TIMEOUT = 3600
 
