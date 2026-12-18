@@ -605,7 +605,7 @@ def admin_users(request):
     """Admin User Management with Real Database Records & Search Filter."""
     User = get_user_model()
     query = request.GET.get("q", "").strip()[:200]
-    users = User.objects.filter(is_staff=False).order_by("-date_joined", "-pk")
+    users = User.objects.filter(is_staff=False).annotate(detection_count=Count("detection_sessions")).order_by("-date_joined", "-pk")
     if request.GET.get('record','').isdigit():users=users.filter(pk=request.GET['record'])
     if query:
         users = users.filter(Q(username__icontains=query) | Q(email__icontains=query) | Q(first_name__icontains=query) | Q(last_name__icontains=query))
